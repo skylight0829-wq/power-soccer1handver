@@ -6,7 +6,16 @@
 - 오른손·왼손 배치를 옵션에서 고릅니다
 - 라이브러리도, 설치도, 빌드도 필요 없습니다
 
-키보드로 하는 오리지널 버전은 따로 있습니다.
+키보드로 하는 오리지널 버전도 아래에서 바로 할 수 있습니다.
+
+## 바로 해보기
+
+**https://skylight0829-wq.github.io/power-soccer1handver/** 에서 설치 없이 바로 할 수 있습니다. 휴대폰에서도 됩니다.
+
+| 버전 | 바로 하기 | 내려받기 |
+|---|---|---|
+| 오리지널 (컴퓨터 키보드) | [하기](https://skylight0829-wq.github.io/power-soccer1handver/original/) | [ZIP](https://github.com/skylight0829-wq/power-soccer1handver/releases/latest/download/powersoccer-original.zip) |
+| 한손 (휴대폰 · 마우스) | [하기](https://skylight0829-wq.github.io/power-soccer1handver/onehand/) | [ZIP](https://github.com/skylight0829-wq/power-soccer1handver/releases/latest/download/powersoccer-onehand.zip) |
 
 ## 조작
 
@@ -23,7 +32,7 @@
 1. 초록색 **Code** 버튼 → **Download ZIP**을 누르고 압축을 풉니다. (또는 `git clone`)
 2. 컴퓨터에서 `index.html`을 더블클릭해 브라우저로 엽니다. 마우스로 끌고 눌러도 됩니다.
 
-휴대폰에서 하려면 이 폴더를 웹사이트로 올려 그 주소를 열어야 합니다.
+휴대폰에서는 위의 **바로 해보기** 주소를 여세요.
 
 ## 무엇을 고치려면 어디를 보나요
 
