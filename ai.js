@@ -158,10 +158,10 @@ function aiCommand(g, p, dt, chaser) {
   }
   // 팀이 공격 중이면 뒤에서 받쳐 주는 선수로 올라간다
   const joining = p.role === 'GK' && chaser !== p && keeperSafe(g, t) && toU(g, t, b) > 0.45;
-  if (p.role === 'GK' && !joining && !(chaser === p && g.state === 'play')) {
+  const onLine = g.state === 'setpiece' && g.restart.keeper === p.id;   // 페널티킥을 막는 선수
+  if (onLine || p.role === 'GK' && !joining && !(chaser === p && g.state === 'play')) {
     const gx = ownGoalX(g, t);
-    const onLine = g.state === 'setpiece' && g.restart.type === 'penalty';
-    const tx = gx + g.dir[t] * (onLine ? 0.4 : 1.1);
+    const tx = gx + g.dir[t] * (onLine ? LINE_X : 1.1);
     const read = clamp(0.8 + (p.def - 85) * 0.008, 0.55, 0.92);   // 수비력: 공을 따라가는 정확도
     const ty = clamp(CY + (b.y - CY) * read + (onLine ? 0 : b.vy * (read - 0.5)), CY - 2.6, CY + 2.6);
     if (Math.hypot(tx - p.x, ty - p.y) < 0.25) return face(p, Math.atan2(b.y - p.y, b.x - p.x));
@@ -257,11 +257,11 @@ function autoSwitch(g, dt) {
     if (c.me < 0) continue;
     const list = active(g, c.team).filter(p => !g.ctrl.some(o => o !== c && o.me === p.id));
     if (rs) {
-      // 세트피스마다 한 번: 우리 킥이면 키커, 상대 킥이면 공에 가까운 선수
+      // 세트피스마다 한 번: 우리 킥이면 키커, 상대 페널티킥이면 골키퍼, 다른 상대 킥이면 공에 가까운 선수
       if (!fresh) continue;
       const taker = rs.team === c.team && rs.taker !== null ? g.players[rs.taker] : null;
       if (taker && g.ctrl.some(o => o !== c && o.me === taker.id)) continue;
-      const p = taker || nearest(list.filter(q => q.role !== 'GK' || rs.type === 'penalty'), q => dist(q, rs.spot));
+      const p = taker || list.find(q => q.id === rs.keeper) || nearest(list.filter(q => q.role !== 'GK'), q => dist(q, rs.spot));
       if (p) setControl(g, c, p);
     } else if (g.state === 'play') {
       c.cool = kicked ? 0 : c.cool - dt;
