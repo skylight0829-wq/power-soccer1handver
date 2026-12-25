@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>powersoccer 한손</title>
+<meta name="claude:search" content="powersoccer 한손은 휴대폰을 가로로 들고 한 손가락으로 하는 전동휠체어축구(파워축구) 게임입니다. 드래그로 이동하고 탭으로 전진슛, 빠르게 두 번 탭하면 회전슛입니다. 선수는 공을 따라 자동으로 바뀝니다. One-handed touch powerchair football.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="intro" role="img" aria-label="오프닝 인트로. 화면을 누르면 메인 화면으로 넘어갑니다" hidden><canvas id="introCv"></canvas><p>화면을 누르면 건너뜁니다</p></div>
+<div id="rotate"><b>⟳</b>휴대폰을 가로로 돌려 주세요</div>
+<main>
+  <p id="notice" role="status" hidden></p>
+  <section id="title" aria-label="메인 화면">
+    <div id="poster"><img src="title.webp" width="1920" height="1080" alt="체육관에서 주먹을 들고 환호하는 파워축구 선수 네 명과 축구공">
+      <h1><img src="logo.webp" width="1000" height="270" alt="powersoccer"></h1><p id="maker">제작:빵식이</p><p id="onehand">한손 버전 · 터치</p></div>
+    <div id="titleBtns">
+      <button type="button" id="openSettings" class="art "><img src="btn-option.webp" width="760" height="344" alt="옵션"></button>
+      <button type="button" id="start" class="art big"><img src="btn-start.webp" width="760" height="344" alt="시작"></button>
+      <button type="button" id="openInfo" class="art "><img src="btn-info.webp" width="760" height="269" alt="안내"></button>
+      <button type="button" id="openTutorial" class="art "><img src="btn-tutorial.webp" width="760" height="269" alt="튜토리얼"></button>
+    </div>
+    <p id="summary" class="muted"></p>
+    <button type="button" id="gate"><span>화면을 눌러 시작하세요</span></button>
+  </section>
+
+  <section id="modeCard" class="card center" hidden>
+    <h2>어떤 경기를 할까요?</h2>
+    <div id="modeBtns">
+      <button type="button" id="openCup" class="art big"><img src="btn-worldcup.webp" width="760" height="344" alt="월드컵"></button>
+      <button type="button" id="openFriendly" class="art big"><img src="btn-friendly.webp" width="760" height="330" alt="친선경기"></button>
+    </div>
+    <div id="lanBtns" class="actions mid" hidden><b>두 대 대전 (같은 와이파이)</b><button type="button" id="lanHost" class="primary">방 만들기</button><button type="button" id="lanJoin" class="primary">참가하기</button></div>
+    <p class="muted">월드컵은 조별리그를 거쳐 8강 토너먼트를 치릅니다. 친선경기는 두 나라를 골라 한 경기를 합니다.</p>
+    <div class="actions mid"><button type="button" id="modeBack">뒤로</button></div>
+  </section>
+
+  <section id="playersCard" class="card center" hidden>
+    <h2 id="playersTitle"></h2>
+    <div id="playerBtns">
+      <button type="button" id="players1"><b>1인용</b><small id="soloText"></small></button>
+      <button type="button" id="playersVs" aria-pressed="false"><b>2인용</b><small>팀 선택 후 경기</small></button>
+      <button type="button" id="playersCoop" aria-pressed="false"><b>2인용</b><small id="coopText"></small></button>
+    </div>
+    <div id="duoBox" hidden>
+      <p><b>별도의 키보드나 게임패드가 필요합니다.</b></p>
+      <div class="opt"><span>2P 장치</span><div id="p2"></div></div>
+      <p id="duoState" role="status"></p>
+      <p id="duoHow" class="muted"></p>
+      <button type="button" id="duoOk" class="primary" disabled>팀 고르기</button>
+    </div>
+    <div class="actions mid"><button type="button" id="playersBack">뒤로</button></div>
+  </section>
+
+  <section id="pick" class="card" hidden>
+    <h2 id="pickTitle"></h2>
+    <div class="pickCols">
+      <div id="nations"></div>
+      <div id="teamCard"><h3 id="teamName"></h3><div id="radar"></div><p id="teamDesc"></p><p id="vsNote" class="muted"></p>
+        <div class="actions mid"><button type="button" id="pickOk" class="primary"></button><button type="button" id="pickBack">뒤로</button></div></div>
+    </div>
+  </section>
+
+  <section id="cup" class="card center" hidden>
+    <h2 id="cupTitle"></h2>
+    <div class="actions mid"><button type="button" id="cupPlay" class="primary">경기 시작</button><button type="button" id="cupNew">새 월드컵</button><button type="button" id="cupHome">메인으로</button></div>
+    <div id="cupPlayers" class="opt"><span>인원</span><div><button type="button" id="cupSolo">1인용</button><button type="button" id="cupDuo">2인용</button></div><small class="muted">2인용은 별도의 키보드나 게임패드가 필요합니다. 다음 경기부터 바뀝니다.</small></div>
+    <div id="bracket"></div>
+    <p class="muted">조별리그는 승 3점·무 1점이며 순위는 승점, 골득실, 다득점, 추첨 순입니다. 조 1·2위가 8강에 갑니다. 8강부터는 지면 탈락하고, 동점이면 먼저 넣는 팀이 이깁니다.</p>
+  </section>
+
+  <dialog id="cupAsk" class="card center" aria-labelledby="cupAskTitle" aria-describedby="cupAskText">
+    <h2 id="cupAskTitle">새 월드컵을 시작할까요?</h2>
+    <p id="cupAskText">진행 중인 월드컵 기록이 지워지고 되돌릴 수 없습니다.</p>
+    <div class="actions mid"><button type="button" id="cupAskNo" class="primary" autofocus>계속하기</button><button type="button" id="cupAskYes">새로 시작</button></div>
+  </dialog>
+
+  <section id="pauseCard" class="card center" hidden>
+    <h2>일시정지</h2>
+    <p id="pauseScore"></p>
+    <div id="pauseBtns">
+      <button type="button" id="resume" class="art big"><img src="btn-resume.webp" width="760" height="344" alt="경기재개"></button>
+      <button type="button" id="pauseOptions" class="art "><img src="btn-option.webp" width="760" height="344" alt="옵션"></button>
+      <button type="button" id="pauseKeys" class="art gone"><img src="btn-keys.webp" width="760" height="241" alt="키 변경"></button>
+      <button type="button" id="pauseInfo" class="art "><img src="btn-info.webp" width="760" height="269" alt="안내"></button>
+      <button type="button" id="pauseQuit" class="art "><img src="btn-home.webp" width="760" height="241" alt="메인으로"></button>
+    </div>
+    
+  </section>
+
+  <section id="setup" class="card" hidden>
+    <h2 id="setupTitle">옵션</h2>
+    <div class="actions top">
+      <button type="button" id="openKeys" class="art gone"><img src="btn-keys.webp" width="760" height="241" alt="키 변경"></button>
+      <button type="button" id="quit" class="art "><img src="btn-home.webp" width="760" height="241" alt="메인으로"></button>
+      <button type="button" id="optionsBack" class="primary">돌아가기</button>
+    </div>
+    <div id="matchOpts">
+      <div class="opt gone" id="playRow"><span>게임 방식</span><div id="play"></div></div>
+      <div class="opt"><span>경기 시간</span><div id="minutes"></div><small class="muted">전반·후반 각각의 시간</small></div>
+      <div class="opt" id="levelRow"><span>난이도</span><div id="level"></div></div>
+    </div>
+    <div class="opt"><span>쓰는 손</span><div id="hand"></div></div>
+    <div class="opt gone" id="switchRow"><span>선수 전환</span><div id="switch"></div></div>
+    <div class="opt gone"><span>조작 방식</span><div id="control"></div></div>
+    <div class="opt"><span>2-on-1 원(3m)</span><div id="zone"></div></div>
+    <div class="opt"><span>효과음</span><div id="sound"></div></div>
+    <div class="opt"><span>배경음악</span><div id="music"></div></div>
+    <div class="opt"><span>오프닝 인트로</span><div id="introOpt"></div></div>
+    <button type="button" id="openSquad"><span><b>선수 · 포지션 · 능력치</b><small id="squadNow"></small></span><i aria-hidden="true">▶</i></button>
+  </section>
+
+  <section id="squadCard" class="card" hidden>
+    <div class="squadHead"><h2>선수 · 포지션 · 능력치</h2><button type="button" id="squadBack" class="primary">돌아가기</button></div>
+    <div class="opt"><span>전술</span><div id="tactic"></div><small id="tacticDesc" class="muted"></small></div>
+    <div class="opt two" hidden><span>2P 전술</span><div id="tactic2"></div><small class="muted">2인용 ‘팀 선택 후 경기’에서 2P 팀이 씁니다</small></div>
+    <div id="squad"></div>
+  </section>
+
+  <section id="keysCard" class="card" hidden>
+    <h2>키 설정 (바꾸기)</h2>
+      <p class="muted">바꿀 버튼을 누른 뒤 원하는 키를 누르세요. 이미 쓰는 키면 서로 바뀝니다. Esc는 취소이며, 경기 중에는 항상 일시정지입니다.</p>
+      <div id="keys"></div>
+      <div class="actions"><button type="button" id="keysBack" class="primary">돌아가기</button>
+        <button type="button" id="resetKeys">기본 키로 되돌리기</button></div>
+  </section>
+
+  <section id="infoCard" class="card" hidden>
+    <h2>적용한 경기 규칙</h2>
+      <ul>
+        <li>팀당 4명(골키퍼 포함), 최고 속도 10km/h, 지름 33cm 공</li>
+        <li>골키퍼는 올라운더로, 골 에어리어 밖에 나가 패스·슛을 할 수 있습니다. 컴퓨터 골키퍼도 팀이 안전하게 공을 가지면 올라갑니다.</li>
+        <li>2-on-1: 상대가 공 3m 안에 있을 때 같은 팀 두 명이 3m 안에 있으면 간접 프리킥. 자기 골 에어리어의 골키퍼는 예외</li>
+        <li>골 에어리어 3인: 자기 골 에어리어에 3명 이상이면 상대의 간접 프리킥</li>
+        <li>래밍(옆·뒤 들이받기), 회전 중 접촉: 직접 프리킥, 골 에어리어 안이면 페널티킥. 반복하면 경고·퇴장</li>
+        <li>킥인, 골킥, 코너킥, 킥오프, 드롭볼. 세트피스 때 상대는 5m 밖, 키커는 연속 두 번 터치 불가</li>
+        <li>간접 프리킥은 다른 선수가 닿기 전에는 득점 불가</li>
+        <li>프리킥·코너킥은 3초 안에 차야 합니다. 못 차면 상대의 간접 프리킥입니다. 남은 시간은 소리로도 알려 줍니다. <b>※ 게임성을 높이기 위해 넣은 규칙으로, 실제 경기와는 무관합니다.</b></li>
+        <li>자기 진영에서 상대가 프리킥·코너킥을 차면 골키퍼와 수비수 1명이 골라인에 섭니다. 골라인의 골포스트 사이에서는 5m 안에 있을 수 있습니다.</li>
+      </ul>
+      <p class="muted">FIPFA 규칙을 게임에 맞게 옮긴 것으로, 공식 인증 프로그램이 아닙니다. 반칙 유예 시간과 경고 기준은 게임 설정이며, 경기 시간은 실제(20분씩 2쿼터)보다 짧습니다.</p>
+    <h2>조작법</h2>
+      <ul>
+        <li><b>드래그</b>: 화면 아무 곳이나 누른 채 끌면 끈 방향으로 달립니다. 손을 떼도 잠깐(0.4초) 더 달립니다.</li>
+        <li><b>탭 1번</b>: 전진슛. 두 번 탭인지 확인한 뒤 나가므로 아주 잠깐 늦습니다.</li>
+        <li><b>빠르게 탭 2번</b>: 회전슛. 두 번째 탭에서 바로 나갑니다. 화면을 왼쪽부터 1~5번으로 나눠, <b>1번</b> 구역은 오른쪽(↻) 회전, <b>5번</b> 구역은 왼쪽(↺) 회전, <b>2~4번</b>은 상대 골문 쪽(노란 화살표)으로 자동 선택합니다. 구역과 세기는 첫 번째 탭을 누른 곳과 순간의 게이지로 정합니다.</li>
+        <li>선수는 공이 흘러가는 방향에 따라 자동으로 바뀝니다. 노란 원이 지금 조종하는 선수입니다.</li>
+        <li>수비력이 높은 상대가 가까이 붙으면 킥이 더 흔들립니다.</li>
+        <li>월드컵은 4개 조의 조별리그(3경기) 뒤 조 1·2위가 8강 토너먼트를 치릅니다. 토너먼트에서 동점이면 먼저 넣는 팀이 이깁니다.</li>
+        <li class="two" hidden>2인용: 친선경기와 월드컵에서 고릅니다. 1P는 터치, 2P는 휴대폰에 연결한 별도의 키보드나 게임패드를 씁니다. 둘이 한 팀이 되거나, 친선경기에서는 각자 팀을 골라 겨룰 수도 있습니다.</li>
+      </ul>
+    <div class="actions"><button type="button" id="infoBack" class="primary">돌아가기</button></div>
+  </section>
+
+  <section id="tutorialCard" class="card" hidden>
+    <h2>튜토리얼 · 한 손 터치</h2>
+    <p id="tutNow" role="status">그림을 탭하거나 두 번 탭하거나 끌어 보세요</p>
+    <svg id="phone" viewBox="0 0 560 280" role="img" aria-label="가로로 든 휴대폰: 드래그는 이동, 탭 1번은 전진슛, 탭 2번은 회전슛. 1번 구역은 오른쪽, 5번 구역은 왼쪽 회전"><rect class="body" x="10" y="12" width="540" height="256" rx="30"/><rect class="tz" data-z="1" x="30" y="30" width="100" height="220"/><text class="num" x="80" y="56">1번</text><text class="dir" x="80" y="80">↻ 오른쪽</text><rect class="tz" data-z="2" x="130" y="30" width="100" height="220"/><text class="num" x="180" y="56">2번</text><text class="dir" x="180" y="80">자동</text><rect class="tz" data-z="3" x="230" y="30" width="100" height="220"/><text class="num" x="280" y="56">3번</text><text class="dir" x="280" y="80">자동</text><rect class="tz" data-z="4" x="330" y="30" width="100" height="220"/><text class="num" x="380" y="56">4번</text><text class="dir" x="380" y="80">자동</text><rect class="tz" data-z="5" x="430" y="30" width="100" height="220"/><text class="num" x="480" y="56">5번</text><text class="dir" x="480" y="80">↺ 왼쪽</text><g class="icons"><circle cx="80" cy="150" r="14"/><circle class="ring" cx="80" cy="150" r="23"/><circle class="ring" cx="80" cy="150" r="32"/><text x="80" y="208">👆👆 탭 2번</text><path class="drag" d="M145 160 h62 m-14 -12 l14 12 l-14 12"/><circle cx="145" cy="160" r="12"/><text x="180" y="208">드래그 이동</text><circle cx="280" cy="150" r="14"/><circle class="ring" cx="280" cy="150" r="23"/><text x="280" y="208">👆 탭 1번</text><text x="280" y="228">전진슛</text><circle cx="480" cy="150" r="14"/><circle class="ring" cx="480" cy="150" r="23"/><circle class="ring" cx="480" cy="150" r="32"/><text x="480" y="208">👆👆 탭 2번</text></g></svg>
+    <p class="muted">휴대폰을 가로로 들고 화면 어디서나 조작합니다. 선수는 공을 따라 자동으로 바뀝니다.</p>
+    <div class="two" hidden>
+    <h2>2인용의 2P</h2>
+    <p id="keys2Text"></p>
+    <div id="padBox">
+    <h2>게임패드 (2인용의 2P)</h2>
+    <p id="padState" role="status"></p>
+    <svg id="padArt" viewBox="0 0 520 300" role="img" aria-label="게임패드 버튼 배치: 왼쪽 스틱과 십자키는 이동, A 전진킥, X 왼쪽 회전킥, B 오른쪽 회전킥, RB 선수 전환, Start 일시정지">
+      <path class="body" d="M130 62 H390 C462 62 500 190 488 250 C478 296 434 288 396 232 C382 212 366 204 340 204 H180 C154 204 138 212 124 232 C86 288 42 296 32 250 C20 190 58 62 130 62 Z"/>
+      <rect data-b="4" x="100" y="38" width="80" height="20" rx="8"/><rect data-b="5" class="g-etc" x="340" y="38" width="80" height="20" rx="8"/>
+      <circle data-b="ls" class="g-move" cx="132" cy="122" r="30"/><circle data-b="rs" class="g-power" cx="330" cy="172" r="28"/>
+      <path data-b="12" class="g-move" d="M178 148h24v22h-24z"/><path data-b="13" class="g-move" d="M178 192h24v22h-24z"/>
+      <path data-b="14" class="g-move" d="M156 170h22v22h-22z"/><path data-b="15" class="g-move" d="M202 170h22v22h-22z"/>
+      <circle data-b="3" cx="392" cy="92" r="17"/><circle data-b="2" class="g-kick" cx="358" cy="124" r="17"/>
+      <circle data-b="1" class="g-kick" cx="426" cy="124" r="17"/><circle data-b="0" class="g-kick" cx="392" cy="156" r="17"/>
+      <rect data-b="9" class="g-etc" x="278" y="112" width="30" height="18" rx="9"/>
+      <g class="cap-text"><text x="132" y="127">이동</text><text x="330" y="177"></text><text x="392" y="98">Y</text><text x="358" y="130">X</text><text x="426" y="130">B</text><text x="392" y="162">A</text><text x="380" y="53">RB</text><text x="140" y="53">LB</text></g>
+      <g class="tip-text"><text x="243" y="125">Start 정지</text><text x="452" y="53">선수전환</text><text x="472" y="129">오른회전</text><text x="343" y="99">왼회전</text><text x="432" y="178">전진킥</text></g>
+    </svg>
+    <p class="muted">2P 장치를 게임패드로 골랐을 때 씁니다. 버튼 이름은 Xbox 패드 기준입니다.</p>
+    </div>
+    </div>
+    <div class="actions"><button type="button" id="tutorialBack" class="primary">돌아가기</button></div>
+  </section>
+
+  <section id="lobby" class="card center" hidden>
+    <h2 id="lobbyTitle"></h2><p id="lobbyText"></p><p><b id="lobbyUrl"></b></p>
+    <button id="cancel">취소</button>
+  </section>
+
+  <section id="stage" hidden>
+    <div class="scorebar"><span class="t0"><span id="n0">우리</span> <span id="s0">0</span></span><span class="t1"><span id="n1">상대</span> <span id="s1">0</span></span><span id="clock"></span><span id="attack"></span></div>
+    <div class="field">
+      <canvas id="cv"></canvas>
+      <div id="banner" hidden><div id="bTitle"></div><div id="bSub"></div></div>
+      <div id="goalFx" aria-live="polite" hidden><b>골!</b><span id="goalSub"></span></div>
+    </div>
+    <div class="side"><button id="pauseBtn" type="button">❚❚<small>일시정지</small></button></div>
+    <div class="zone z1"><span><b>1</b>두 번 탭<br>↻ 오른쪽 회전</span></div>
+    <div class="zone z5"><span><b>5</b>두 번 탭<br>↺ 왼쪽 회전</span></div>
+    <div class="hud" hidden><b id="who"></b><meter id="mFwd" min="0" max="100"></meter><b id="vFwd"></b><meter id="mSpin" min="0" max="100"></meter><b id="vSpin"></b></div>
+  </section>
+
+  <section id="half" class="card center" hidden>
+    <h2>전반 종료</h2><p id="halfScore"></p><p class="muted">후반에는 진영을 바꿉니다.</p>
+    <button id="second" class="primary">후반 시작</button><p id="waitHalf" class="muted">방장이 후반을 시작하기를 기다리는 중</p>
+  </section>
+  <section id="over" class="card center" hidden>
+    <h2 id="result"></h2><p id="finalScore"></p>
+    <div class="actions mid"><button type="button" id="cupNext" class="primary">대진표 보기</button><button type="button" id="again" class="art big"><img src="btn-again.webp" width="760" height="344" alt="다시하기"></button><button type="button" id="menuBtn" class="art "><img src="btn-home.webp" width="760" height="241" alt="메인으로"></button></div><p id="waitOver" class="muted">방장이 다시 시작하면 이어집니다</p>
+  </section>
+</main>
+<script src="lan.js"></script>
+<script src="rules.js"></script>
+<script src="teams.js"></script>
+<script src="game.js"></script>
+<script src="ai.js"></script>
+<script src="court.js"></script>
+<script src="render.js"></script>
+<script src="sounds.js"></script>
+<script src="sfx.js"></script>
+<script src="music.js"></script>
+<script src="net.js"></script>
+<script src="pad.js"></script>
+<script src="intro.js"></script>
+<script src="ui.js"></script>
+<script src="cup.js"></script>
+<script src="touch.js"></script>
+</body>
+</html>
