@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>powersoccer · 전동휠체어축구 게임</title>
+<meta name="description" content="브라우저에서 바로 하는 전동휠체어축구(파워축구) 게임. 키보드로 하는 오리지널 버전과 한 손가락으로 하는 한손 버전.">
+<meta property="og:title" content="powersoccer · 전동휠체어축구 게임">
+<meta property="og:description" content="설치 없이 브라우저에서 바로 해보세요.">
+<meta property="og:image" content="https://skylight0829-wq.github.io/power-soccer1handver/cover.jpg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1b45;color:#fff;font:18px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:960px;margin:0 auto;padding:32px 20px 48px}
+.cover{display:block;width:100%;height:auto;border-radius:16px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.25;margin:28px 0 8px}
+.lead{margin:0 0 28px;color:#c9d5ec}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.game{background:#fff;color:#16203a;border-radius:16px;padding:24px;display:flex;flex-direction:column}
+h2{margin:0 0 4px;font-size:26px}
+.for{margin:0 0 12px;font-weight:700;color:#1d5fd1}
+ul{margin:0 0 20px;padding-left:20px}
+.game a{display:block;text-align:center;padding:14px;border-radius:12px;font-weight:700;text-decoration:none}
+.play{margin-top:auto;background:#d4f53c;color:#0b1b45;font-size:22px}
+.zip{margin-top:10px;color:#1d5fd1;border:2px solid #1d5fd1}
+a:focus-visible{outline:4px solid #e8404f;outline-offset:3px}
+.note{margin-top:28px;color:#c9d5ec;font-size:16px}
+.note a{color:#d4f53c}
+</style>
+</head>
+<body>
+<main>
+<img class="cover" src="cover.jpg" width="1200" height="675" alt="체육관에서 환호하는 전동휠체어축구 선수 네 명">
+<h1>전동휠체어축구, 바로 해보세요</h1>
+<p class="lead">설치도 가입도 필요 없습니다. 버전을 고르면 브라우저에서 바로 시작합니다.</p>
+<div class="games">
+<section class="game">
+<h2>오리지널 버전</h2>
+<p class="for">컴퓨터 · 키보드</p>
+<ul><li>이동: 방향키</li><li>회전킥: A(왼쪽), S(오른쪽)</li><li>전진킥: D, 선수 전환: Space</li><li>2인용과 게임패드도 됩니다</li></ul>
+<a class="play" href="original/">오리지널 하기</a>
+<a class="zip" href="https://github.com/skylight0829-wq/power-soccer1handver/releases/latest/download/powersoccer-original.zip">오리지널 ZIP 내려받기 (약 2MB)</a>
+</section>
+<section class="game">
+<h2>한손 버전</h2>
+<p class="for">휴대폰 가로 화면 · 마우스</p>
+<ul><li>이동: 누른 채 끌기</li><li>전진슛: 한 번 누르기</li><li>회전슛: 빠르게 두 번 누르기</li><li>선수는 공을 따라 자동으로 바뀝니다</li></ul>
+<a class="play" href="onehand/">한손 버전 하기</a>
+<a class="zip" href="https://github.com/skylight0829-wq/power-soccer1handver/releases/latest/download/powersoccer-onehand.zip">한손 버전 ZIP 내려받기 (약 2MB)</a>
+</section>
+</div>
+<p class="note">ZIP은 압축을 푼 뒤 폴더 안의 index.html을 더블클릭하면 됩니다. 음악과 호루라기 소리는 들어 있지 않습니다. 의견은 <a href="https://github.com/skylight0829-wq/power-soccer1handver/issues">GitHub Issues</a>에 남겨 주세요. 제작: 빵식이</p>
+</main>
+</body>
+</html>
