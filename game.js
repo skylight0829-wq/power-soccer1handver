@@ -82,6 +82,7 @@ function setPiece(g, type, team, spot, reason) {
   g.guard = null;
   if (type !== 'dropped') pickTaker(g);
   setGuard(g);
+  if (type === 'penalty') setKeeper(g);
   const who = type === 'dropped' ? '' : '@' + team;
   say(g, reason || NAMES[type], reason ? NAMES[type] + (who && ' · ' + who) : who, 2);
 }
@@ -131,6 +132,16 @@ function setGuard(g) {
   }
 }
 
+// 페널티킥: 골키퍼를 골라인 가운데에 세운다. 골키퍼가 퇴장당했으면 골대에서 가장 가까운 선수가 대신한다
+const LINE_X = 0.4;   // 골라인에서 앞으로 나온 거리 (m)
+function setKeeper(g) {
+  const rs = g.restart, t = 1 - rs.team, gx = ownGoalX(g, t), list = active(g, t);
+  const p = list.find(q => q.role === 'GK') || list.sort((a, b) => Math.abs(a.x - gx) - Math.abs(b.x - gx))[0];
+  if (!p) return;
+  rs.keeper = p.id;
+  place(p, gx + g.dir[t] * LINE_X, CY, Math.atan2(rs.spot.y - CY, rs.spot.x - gx));
+}
+
 // 공에서 휠체어 가장 가까운 부분까지의 거리
 function chairDist(p, pt) {
   const c = Math.cos(p.a), s = Math.sin(p.a), dx = pt.x - p.x, dy = pt.y - p.y;
@@ -143,15 +154,19 @@ function enforceDistances(g) {
   const rs = g.restart, s = rs.spot;
   for (const p of active(g)) {
     if (p.id === rs.taker) continue;
+    if (p.id === rs.keeper) {   // 찰 때까지 골라인을 벗어나지 못하고 좌우로만 움직인다
+      const x = ownGoalX(g, p.team) + g.dir[p.team] * LINE_X, half = R.GOAL_W / 2 - 0.4;
+      if (Math.abs(p.x - x) > 0.3) { p.x = clamp(p.x, x - 0.3, x + 0.3); p.v = 0; }
+      if (Math.abs(p.y - CY) > half) { p.y = clamp(p.y, CY - half, CY + half); p.v = 0; }
+      continue;
+    }
     let min = 0;
     if (rs.type === 'dropped') min = 2;
     else if (p.team !== rs.team) min = R.FK_DIST;
     else min = 2;
     const gx = ownGoalX(g, p.team);
-    const onLine = p.team !== rs.team && Math.abs(p.x - gx) < 0.9 && Math.abs(p.y - CY) <= R.GOAL_W / 2 &&
-      (rs.type !== 'penalty' || p.role === 'GK');
+    const onLine = p.team !== rs.team && Math.abs(p.x - gx) < 0.9 && Math.abs(p.y - CY) <= R.GOAL_W / 2 && rs.type !== 'penalty';
     if (rs.type === 'penalty') {
-      if (onLine) continue;
       // 키커와 골키퍼 외에는 공 뒤쪽
       const back = oppGoalX(g, rs.team) === 0 ? 1 : -1;
       if ((p.x - s.x) * back < 0.6) p.x = s.x + back * 0.6;
