@@ -30,7 +30,7 @@ const keyName = (id, k = 0) => codeName(keySets()[k][id]);
 // 브라우저 단축키와 겹치는 키는 지정할 수 없다
 const BLOCKED = /^(Tab|Control|Alt|Meta|OS|ContextMenu|F\d)/;
 let binding = null;
-const defaults = () => ({ minutes: 3, play: 'solo', friendMode: 'versus', switch: 'auto', team: 'kr', opp: 'jp', keys: defaultKeys(), keys2: defaultKeys2(), p2: 'keyboard', tactic2: 'balanced', level: 'normal', control: 'screen', zone: true, sound: true, music: 0.3, intro: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'short' : 'full', tactic: 'balanced', me: 3, hand: 'right',
+const defaults = () => ({ minutes: 3, play: 'solo', friendMode: 'versus', switch: 'auto', team: 'kr', opp: 'jp', keys: defaultKeys(), keys2: defaultKeys2(), p2: 'keyboard', tactic2: 'balanced', level: 'normal', fouls: true, double: 'all', wall: 'ask', corner: 'ask', shootout: true, crowd: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'full', control: 'screen', zone: true, sound: true, music: 0.3, intro: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'short' : 'full', tactic: 'balanced', me: 3, hand: 'right',
   squad: TACTICS.balanced.roles.map(role => ({ role })) });
 let cfg = defaults();
 try {
@@ -99,7 +99,7 @@ const mySquad = () => ({ tactic: cfg.tactic, squad: cfg.squad, me: cfg.me, contr
 function syncLive() {
   if (!game) return;
   if (role === 'guest') { if (game.ctrl[1].team === 1) Net.send({ t: 'squad', ...mySquad() }); return; }
-  game.auto = cfg.switch === 'auto';
+  game.auto = cfg.switch === 'auto'; game.cfg.wall = cfg.wall; game.cfg.corner = cfg.corner;
   applySquad(0, cfg.tactic, cfg.squad);
   if (isVersus() && game.tactic[1] !== cfg.tactic2) applySquad(1, cfg.tactic2, squad2());
 }
@@ -150,11 +150,17 @@ function renderSetup() {
   $('levelRow').hidden = cfg.play !== 'solo';
   // 게임 방식은 옵션 화면에서만 보여 준다
   const halves = () => `전·후반 ${cfg.minutes}분 (총 ${cfg.minutes * 2}분)`;
-  $('summary').textContent = (cfg.play === 'solo' ? [cfg.hand === 'left' ? '왼손' : '오른손', halves(), '난이도 ' + LEVELS[cfg.level].name, TACTICS[cfg.tactic].name] : cfg.play === 'guest' ? [] : [halves()]).join(' · ');
+  $('summary').textContent = (cfg.play === 'solo' ? [cfg.hand === 'left' ? '왼손' : '오른손', halves(), '난이도 ' + LEVELS[cfg.level].name, TACTICS[cfg.tactic].name, ...(cfg.fouls ? [] : ['반칙 없음'])] : cfg.play === 'guest' ? [] : [halves()]).join(' · ');
   seg('switch', [['auto', '자동 (공 따라)'], ['fixed', '한 선수 고정']], 'switch');
-  seg('level', Object.entries(LEVELS).map(([k, v]) => [k, v.name]), 'level');
+  seg('shootout', [[true, '승부차기'], [false, '사용 안 함']], 'shootout');
+  seg('fouls', [[true, '적용'], [false, '없음']], 'fouls');
+  seg('wall', [['ask', '매번 고르기'], ...Object.entries(WALLS).map(([k, v]) => [k, v.name])], 'wall');
+  seg('cornerWall', [['ask', '매번 고르기'], ...Object.entries(CORNERS).map(([k, v]) => [k, v.name])], 'corner');
+  seg('double', [['all', '경기 중에도'], ['set', '세트피스만']], 'double');
+  for (const id of ['level', 'pickLevel']) seg(id, Object.entries(LEVELS).map(([k, v]) => [k, v.name]), 'level');
   seg('control', [['screen', '화면 방향 (초보)'], ['joystick', '휠체어 조이스틱 (숙련자)']], 'control');
   seg('zone', [[true, '표시'], [false, '숨김']], 'zone');
+  seg('crowd', [['full', '신나게'], ['calm', '잔잔하게'], ['off', '없음']], 'crowd');
   seg('sound', [[true, '켬'], [false, '끔']], 'sound');
   seg('music', [[0, '끔'], [0.15, '작게'], [0.3, '보통'], [0.55, '크게']], 'music');
   seg('introOpt', [['full', '10초'], ['short', '2초 (움직임 없음)'], ['off', '끔']], 'intro');
@@ -267,7 +273,7 @@ function show(m) {
   mode = m; binding = null; renderKeys();
   const guest = role === 'guest', editable = !(guest && game && game.ctrl[1].team === 0);
   const inGame = !!game && (paused || m === 'pause');
-  $('title').hidden = m !== 'title';
+  $('title').hidden = m !== 'title'; $('credits').hidden = m !== 'credits';
   $('setup').hidden = !(m === 'menu' || m === 'options');
   $('pauseCard').hidden = m !== 'pause';
   if (m === 'pause') scoreText();
@@ -288,6 +294,7 @@ function show(m) {
   $('half').hidden = m !== 'half';
   $('over').hidden = m !== 'over';
   $('second').hidden = guest;
+  $('restart').hidden = guest; $('restartAsk').hidden = true; $('pauseBtns').hidden = false;
   $('again').hidden = guest || match.cup;
   $('cupNext').hidden = !match.cup;
   $('waitHalf').hidden = $('waitOver').hidden = !guest;
@@ -297,7 +304,7 @@ function show(m) {
   scrollTo(0, 0);
 }
 
-function reset() { Touch.reset(); Touch.shot = null; goalUntil = 0; paused = false; keys = {}; kickQueue = null; acc = 0; outbox = []; beeped = 0; }
+function reset() { Touch.reset(); Touch.shot = null; goalUntil = 0; Crowd.clear(); paused = false; keys = {}; kickQueue = null; acc = 0; outbox = []; beeped = 0; }
 function start() {
   save();
   const c = JSON.parse(JSON.stringify(cfg));
@@ -388,12 +395,13 @@ function onMessage(m) {
 }
 
 // ---- 방장이 보내는 화면 정보 ----
-const PF = ['id', 'team', 'num', 'role', 'x', 'y', 'a', 'off', 'user', 'owner', 'flash', 'yellow', 'fwd', 'spin', 'gauge', 'gaugeP', 'shot', 'v'];
+const PF = ['id', 'team', 'num', 'role', 'x', 'y', 'a', 'off', 'user', 'owner', 'flash', 'yellow', 'back', 'fwd', 'spin', 'gauge', 'gaugeP', 'shot', 'v'];
 function snapshot() {
   const g = game;
   return { t: 'state', paused, events: outbox.splice(0), g: {
     teams: g.teams, colors: g.colors, state: g.state, time: g.time, half: g.half, halfLen: g.halfLen, score: g.score, dir: g.dir, two: g.two,
-    ball: g.ball, restart: g.restart, banner: g.banner, ctrl: g.ctrl,
+    ball: g.ball, restart: g.restart, banner: g.banner, ctrl: g.ctrl, log: g.log, golden: g.golden, fouls: !noFouls(g), choosing: !!g.ask, limits: g.players.map(p => barred(g, p)),
+    duel: g.duel && { team: g.duel.team, turn: g.duel.turn, taker: g.duel.taker, keeper: g.duel.keeper }, shootout: g.shootout, pens: g.pens, corner: g.corner,
     players: g.players.map(p => ({ ...Object.fromEntries(PF.map(k => [k, p[k]])), kick: p.kick && { type: p.kick.type } })),
   } };
 }
@@ -407,7 +415,7 @@ function receive(m) {
     else if (mode !== 'play') show('play');
   }
   playEvents(m.events);
-  draw(ctx, cv, game, cfg.zone, inputName, view());
+  draw(ctx, cv, game, cfg.zone && game.fouls !== false, inputName, view());
   hud();
 }
 
@@ -419,6 +427,10 @@ function userCommand(p, input) {
   const up = held('up'), down = held('down'), left = held('left'), right = held('right');
   let cmd = { turn: 0, throttle: 0 };
   const ax = input.axis;
+  if (game.duel && game.duel.keeper === p.id) {   // 1대1 골키퍼는 골라인을 따라 위아래로만 움직인다
+    input.kick = null;
+    return { turn: 0, throttle: clamp(ax ? ax.y * 1.4 : (down ? 1 : 0) - (up ? 1 : 0), -1, 1) * Math.sign(Math.sin(p.a)) };
+  }
   if (input.control === 'joystick') {
     cmd.turn = ax ? ax.x : (right ? 1 : 0) - (left ? 1 : 0);
     cmd.throttle = ax ? -ax.y : (up ? 1 : 0) - (down ? 1 : 0);
@@ -455,7 +467,7 @@ function hud() {
   $('n0').textContent = teamWord(0); $('n1').textContent = teamWord(1);
   $('n0').style.borderColor = game.colors[0]; $('n1').style.borderColor = game.colors[1];
   $('s0').textContent = game.score[0]; $('s1').textContent = game.score[1];
-  $('clock').textContent = game.golden ? '연장전' : `${game.half === 1 ? '전반' : '후반'} ${Math.floor(remain / 60)}:${String(remain % 60).padStart(2, '0')}`;
+  $('clock').textContent = game.shootout ? '승부차기 ' + game.pens.join(':') : game.golden ? '연장전' : `${game.half === 1 ? '전반' : '후반'} ${Math.floor(remain / 60)}:${String(remain % 60).padStart(2, '0')}`;
   $('attack').textContent = isVersus() ? (game.dir[0] === 1 ? '1P 공격 → · ← 2P 공격' : '2P 공격 → · ← 1P 공격') : game.dir[t] === 1 ? teamWord(t) + ' 공격 방향 →' : '← ' + teamWord(t) + ' 공격 방향';
   for (const el of document.querySelectorAll('.solo-hud')) el.hidden = duo;
   if (duo) $('who').textContent = game.ctrl.map((c, k) => {
@@ -466,8 +478,34 @@ function hud() {
     $('mFwd').value = me.fwd; $('mSpin').value = me.spin;
     $('vFwd').textContent = me.fwd; $('vSpin').textContent = me.spin;
   }
+  // 퇴장한 선수마다 남은 시간을 원형 타이머로 (화면 위 가운데)
+  const out = game.players.filter(p => p.off), shown = out.map(p => p.id).join();
+  $('outTag').hidden = !out.length; $('banner').classList.toggle('low', !!out.length);
+  if ($('outTag').dataset.ids !== shown) {
+    $('outTag').dataset.ids = shown;
+    $('outTag').innerHTML = out.map(p => `<div class="outTimer"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="base" cx="32" cy="32" r="27"/><circle class="run" cx="32" cy="32" r="27" pathLength="100"/><text x="32" y="33"></text></svg><b>${teamWord(p.team)} ${p.num}번 퇴장</b></div>`).join('') + '<small>※ 게임에만 있는 규칙</small>';
+  }
+  out.forEach((p, i) => {
+    const el = $('outTag').children[i], left = clamp(p.back - game.time, 0, R.OUT_TIME);
+    el.querySelector('.run').style.strokeDashoffset = 100 - left / R.OUT_TIME * 100;
+    el.querySelector('text').textContent = Math.ceil(left);
+  });
+  // 반칙이 될 수 있을 때 미리 알린다
+  const limit = game.limits ? game.limits[myCtrl().me] : me && barred(game, me), close = me && !me.off && dist(me, game.ball) < 2.6;
+  const tip = game.state !== 'play' || duo ? '' : game.two[t] > 0.05 ? '2-on-1 주의! 한 명은 공에서 떨어지세요' : !close ? '' : limit === 'touch' ? '투터치 주의! 다른 선수가 닿을 때까지 공에 닿지 마세요' : limit === 'kick' ? '투터치 주의! 다시 차면 반칙, 밀고 가기는 됩니다' : '';
+  $('ruleTip').hidden = !tip; if ($('ruleTip').textContent !== tip) $('ruleTip').textContent = tip;
+  // 1대1 승부차기: 지금까지의 결과와 할 일
+  const dl = game.duel, so = game.shootout;
+  $('duelTip').hidden = !dl && !so;
+  if (dl || so) {
+    const k = game.ctrl.findIndex((c, i) => dl && c.me === dl.keeper && (duo || i === view().k));
+    const marks = n => [...so.kicks[n].map(ok => `<i class="${ok ? 'in' : 'no'}">${ok ? '○' : '✕'}</i>`), ...Array(Math.max(0, R.PENS - so.kicks[n].length)).fill('<i>·</i>')].join('');
+    const html = (so ? `<span>${teamWord(0)} ${marks(0)}</span><b>${game.pens.join(' : ')}</b><span>${marks(1)} ${teamWord(1)}</span>` : '<b>1대1 승부</b>') +
+      (k >= 0 ? `<em>${duo ? k + 1 + 'P ' : ''}골키퍼: ${'위아래로 끌어서 막으세요'}</em>` : '');
+    if ($('duelTip').dataset.html !== html) $('duelTip').innerHTML = $('duelTip').dataset.html = html;
+  }
   const bn = game.banner;
-  $('banner').hidden = !bn || bn.title === '골!';   // 골은 큰 글자로 따로 보여 준다
+  $('banner').hidden = !bn || /골!$/.test(bn.title);   // 골은 큰 글자로 따로 보여 준다
   if (bn) { $('bTitle').textContent = bn.title; $('bSub').textContent = bn.sub.replace(/@([01])/, (_, n) => teamWord(+n)); }
   // 내 킥의 남은 시간은 소리로도 알린다
   const rs = game.state === 'setpiece' && game.restart;
@@ -478,9 +516,20 @@ function hud() {
 }
 
 function scoreText() {
-  const t = view().team, us = game.score[t], them = game.score[1 - t];
-  $('pauseScore').textContent = $('halfScore').textContent = $('finalScore').textContent = `${teamWord(t)} ${us} : ${them} ${teamWord(1 - t)}${game.golden ? ' (연장)' : ''}`;
+  const t = view().team, pk = game.pens;
+  let us = game.score[t], them = game.score[1 - t];
+  $('pauseScore').textContent = $('halfScore').textContent = $('finalScore').textContent = `${teamWord(t)} ${us} : ${them} ${teamWord(1 - t)}${pk && game.shootout.kicks[0].length ? ` (승부차기 ${pk[t]} : ${pk[1 - t]})` : game.golden ? ' (연장)' : ''}`;
+  if (pk) [us, them] = [pk[t], pk[1 - t]];
   $('result').textContent = us === them ? '무승부' : isVersus() ? (us > them ? '1P 승리!' : '2P 승리!') : us > them ? '승리!' : '패배';
+  for (const el of document.querySelectorAll('.matchLog')) renderLog(el, t);
+}
+// 몇 분에 누가 골을 넣고 경고를 받았는지. 점수와 같은 순서로 왼쪽·오른쪽에 나눠 보여 준다 (자책골은 득점한 팀 쪽)
+const LOG_WORD = { goal: '골', own: '자책골', yellow: '경고', off: '경고 2회, 30초 퇴장' };
+function renderLog(el, t) {
+  const log = game.log || [];
+  el.innerHTML = log.length ? [t, 1 - t].map(side => `<ul aria-label="${teamWord(side)} 기록">${log.filter(r => r.side === side).map(r =>
+    `<li><i class="${r.type}"></i>${r.part} ${r.min}분 <b>${r.type === 'own' ? nation(game.teams[r.team]).name + ' ' : ''}${r.num}번</b> ${LOG_WORD[r.type]}</li>`).join('')}</ul>`).join('')
+    : '<p class="muted">아직 골과 경고가 없습니다.</p>';
 }
 let goalUntil = 0;
 function playEvents(events) {
@@ -489,15 +538,17 @@ function playEvents(events) {
     if (name === 'kick') {
       // 공이 빠를수록 대포에 가깝다. 다른 선수의 킥은 작게
       SFX.cannon(perfect === '1' ? 1 : clamp((a - 4) / 8, 0, 0.85), mine === '1' ? 1 : 0.45);
-    } else if (name === 'goal') { showGoal(+a); beep(880, 0.6); }
+    } else if (name === 'goal') { showGoal(+a, mine === 'own' && perfect); beep(880, 0.6); Crowd.cheer(+a, isVersus() || +a === view().team); }
     else SFX.play(name, SFX.WHISTLE_VOL);
   }
 }
-function showGoal(team) {
+// own: 자책골을 넣은 선수의 번호
+function showGoal(team, own) {
   const el = $('goalFx'), ours = isVersus() || team === view().team;
   goalUntil = performance.now() + 2200;
-  $('goalSub').textContent = teamWord(team) + ' 득점';
-  el.className = ours ? 'ours' : 'theirs';
+  $('goalWord').textContent = own ? '자책골!' : '골!';
+  $('goalSub').textContent = (own ? `${teamWord(1 - team)} ${own}번 · ` : '') + teamWord(team) + ' 득점';
+  el.className = (ours ? 'ours' : 'theirs') + (own ? ' own' : '');
   el.hidden = true; void el.offsetWidth; el.hidden = false;   // 연달아 넣어도 처음부터 다시 재생
 }
 let driveAt = 0;
@@ -515,6 +566,7 @@ function resize() {
 }
 
 function tick(dt) {
+  if (game.ask) { kickQueue = null; return; }
   autoSwitch(game, dt);
   const cmds = aiCommands(game, dt);
   if (view().duo) Object.assign(friendInput, { control: cfg.control, ...(padP2() ? { held: {}, axis: Pad.axis[1] } : { held: heldActions(1), axis: null }) });
@@ -550,6 +602,7 @@ function padPress(k, action, button) {
     return;
   }
   if (!action || paused || mode !== 'play' || !game.ctrl[k]) return;
+  if (game.ask) { if (action === 'swap') WallPick.move(1); else if (action === 'fwd') WallPick.pick(game.ask.kind); return; }
   if (action === 'swap') swapControl(game, game.ctrl[k]);
   if (KICKS[action]) k ? friendInput.kick = KICKS[action] : kickQueue = KICKS[action];
 }
@@ -594,7 +647,8 @@ function update() {
   if (role === 'host' && friend && (sendClock += el) >= 1 / 30) { sendClock = 0; Net.send(snapshot()); }
 }
 function frame() {
-  if (game && role !== 'guest') { draw(ctx, cv, game, cfg.zone, inputName, view()); hud(); }
+  WallPick.sync();
+  if (game && role !== 'guest') { draw(ctx, cv, game, cfg.zone && cfg.fouls, inputName, view()); hud(); }
   driveSound(performance.now());
   requestAnimationFrame(frame);
 }
@@ -615,6 +669,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (mode === 'squad' && !game && e.code === 'Escape') { e.preventDefault(); if (!e.repeat) goBack(); return; }
+  if (game && game.ask && !paused && mode === 'play' && e.code !== 'Escape' && (findKey(e.code) || {}).id !== 'pause') return WallPick.key(e);
   if (!game || e.ctrlKey || e.metaKey || e.altKey) return;
   let hit = findKey(e.code);
   if (hit && hit.k && (!view().duo || padP2())) hit = null;   // 2P 키는 키보드로 하는 2인용에서만
@@ -674,6 +729,11 @@ $('pauseBtn').onclick = pause;
 $('quit').onclick = $('pauseQuit').onclick = $('menuBtn').onclick = () => { notice(''); toMenu(); };
 $('second').onclick = () => { Touch.reset(); secondHalf(game); keys = {}; kickQueue = null; show('play'); };
 $('again').onclick = start;
+// 일시정지 화면의 재시작: 같은 대진을 처음부터. 잘못 눌러 경기를 잃지 않게 한 번 묻는다
+const askRestart = on => { $('restartAsk').hidden = !on; $('pauseBtns').hidden = on; if (on) $('restartNo').focus(); };
+$('restart').onclick = () => askRestart(true);
+$('restartNo').onclick = () => { askRestart(false); $('restart').focus(); };
+$('restartYes').onclick = () => { askRestart(false); notice(''); start(); };
 $('resetKeys').onclick = () => { cfg.keys = defaultKeys(); cfg.keys2 = defaultKeys2(); binding = null; save(); renderKeys(); };
 
 renderSetup();

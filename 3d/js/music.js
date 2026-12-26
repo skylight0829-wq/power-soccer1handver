@@ -1,7 +1,7 @@
 'use strict';
 // 배경음악: 메뉴에서는 intro, 경기에서는 main. 효과음이 묻히지 않게 작게 깐다
 const Music = {
-  FILES: { intro: 'intro.mp3', main: 'main.mp3' },
+  FILES: {},
   tracks: {}, now: null,
   track(name) {
     if (!this.tracks[name]) {
@@ -14,7 +14,7 @@ const Music = {
   set(name, restart) {
     this.now = name;
     for (const [k, a] of Object.entries(this.tracks)) if (k !== name) a.pause();
-    if (!name) return;
+    if (!name || !this.FILES[name]) return;
     const a = this.track(name);
     if (restart) a.currentTime = 0;
     a.volume = cfg.music;

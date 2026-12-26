@@ -81,7 +81,7 @@ function drawBall(ctx, b) {
 // chairN.webp: 유니폼·차체가 흰색인 이미지, chairN-mask.webp: 팀 색을 입힐 부분
 const SPRITE_M = 1.5;   // 이미지 한 변의 실제 길이(m)
 const CHAIRS = [1, 2, 3, 4].map(n => ['', '-mask'].map(k => {
-  const im = new Image(); im.src = `chair${n}${k}.webp`; return im;
+  const im = new Image(); im.src = `images/chair${n}${k}.webp`; return im;
 }));
 const sprites = new Map();
 function canvasOf(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -92,14 +92,20 @@ function shrink(src, size) {   // 절반씩 줄여야 작은 크기에서도 또
   k.imageSmoothingQuality = 'high'; k.drawImage(cur, 0, 0, size, size);
   return c;
 }
-function chairSprite(n, color, scale) {
-  const size = Math.max(24, Math.min(384, Math.round(SPRITE_M * scale))), key = n + color + size;
+// shirt: 상의만 다른 색일 때 (골키퍼). 차체는 팀 색 그대로
+function chairSprite(n, color, scale, shirt = color) {
+  const size = Math.max(24, Math.min(384, Math.round(SPRITE_M * scale))), key = n + color + shirt + size;
   if (sprites.has(key)) return sprites.get(key);
   const [base, mask] = CHAIRS[n];
   if (![base, mask].every(i => i.complete && i.naturalWidth)) return null;
   if (sprites.size > 40) sprites.clear();
   const N = 384, layer = canvasOf(N, N), k = layer.getContext('2d'), inv = canvasOf(N, N), v = inv.getContext('2d');
   k.drawImage(mask, 0, 0, N, N); k.globalCompositeOperation = 'multiply'; k.fillStyle = color; k.fillRect(0, 0, N, N);
+  if (shirt !== color) {   // 어깨와 소매가 있는 자리만 다시 칠한다
+    k.save(); k.beginPath(); k.rect(N * 0.275, N * 0.314, N * 0.23, N * 0.373); k.clip();
+    k.globalCompositeOperation = 'source-over'; k.drawImage(mask, 0, 0, N, N); k.globalCompositeOperation = 'multiply'; k.fillStyle = shirt; k.fillRect(0, 0, N, N); k.restore();
+  }
+ 
   v.fillStyle = '#fff'; v.fillRect(0, 0, N, N); v.globalCompositeOperation = 'difference'; v.drawImage(mask, 0, 0, N, N);
   k.globalCompositeOperation = 'lighter'; k.drawImage(inv, 0, 0);
   const out = canvasOf(N, N), o = out.getContext('2d');
@@ -113,6 +119,8 @@ function chairSprite(n, color, scale) {
   return s;
 }
 
+const shirtColor = p => p.role === 'GK' ? keeperColors(COLORS)[p.team] : COLORS[p.team];
+
 function drawTag(ctx, p, view, self, ballX) {
   const label = p.role === 'GK' ? 'GK' : String(p.num);
   const text = p.user ? `${label} ${view.duo ? p.owner + 1 + 'P' : self ? '나' : '친구'} · ${ROLES[p.role].name}` : p.team === view.team && p.role !== 'GK' ? `${label} ${ROLES[p.role].name}` : label;
@@ -120,9 +128,10 @@ function drawTag(ctx, p, view, self, ballX) {
   const w = ctx.measureText(text).width + 0.3, h = 0.66, top = p.y < 0.2;   // 위쪽 끝에서는 공을 가리지 않게 옆에 단다
   const y = top ? 0 : -1.16, x = top ? (p.x < R.L / 2 ? 1 : -1) * (w / 2 + 1.05) * (Math.abs(ballX - p.x) > 0.3 && (ballX > p.x) === (p.x < R.L / 2) ? -1 : 1) : 0;
   ctx.save(); ctx.translate(x, 0);
-  ctx.fillStyle = self ? '#ffe600' : p.user ? '#3cff8f' : COLORS[p.team];
+  ctx.fillStyle = self ? '#ffe600' : p.user ? '#3cff8f' : shirtColor(p);
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-w / 2, y - h / 2, w, h, 0.12) : ctx.rect(-w / 2, y - h / 2, w, h); ctx.fill();
-  ctx.fillStyle = p.user || light(COLORS[p.team]) ? '#111' : '#fff'; ctx.fillText(text, 0, y + 0.02);
+  if (p.role === 'GK') { ctx.strokeStyle = COLORS[p.team]; ctx.lineWidth = 0.08; ctx.stroke(); }   // 골키퍼 이름표는 팀 색 테두리
+  ctx.fillStyle = p.user || light(shirtColor(p)) ? '#111' : '#fff'; ctx.fillText(text, 0, y + 0.02);
   if (p.yellow) { ctx.fillStyle = '#ffd400'; ctx.fillRect(w / 2 + 0.07, y - 0.2, 0.26, 0.4); }
   ctx.restore();
 }
@@ -172,14 +181,22 @@ function courtImage(s, M) {
   return c;
 }
 
+// 코너킥 방향을 굵은 화살표로. stroke(점들, 색, 굵기)와 fill(점들, 색)만 있으면 2D·3D 어디에나 그린다
+function drawCorner(pts, stroke, fill) {
+  const [p, q] = pts, d = dist(p, q), ux = (q.x - p.x) / d, uy = (q.y - p.y) / d, at = (r, w = 0) => [p.x + ux * r - uy * w, p.y + uy * r + ux * w];
+  const head = [at(d), at(d - 1.05, 0.62), at(d - 1.05, -0.62)], body = [at(0.35), at(d - 0.95)];
+  stroke(body, '#fff', 0.56); stroke([...head, head[0], head[1]], '#fff', 0.28); stroke(body, '#e60023', 0.32); fill(head, '#e60023');
+}
+
 // view: 화면을 보는 사람 { k: 조종 번호, team }
 function draw(ctx, cv, g, showZone, keyName, view) {
   if (g.colors) COLORS = g.colors;
   const M = 1.4, W = R.L + M * 2, H = R.W + M * 2;
-  const s = Math.min(cv.width / W, cv.height / H);
+  const up = Crowd.depth(), s = Math.min(cv.width / W, cv.height / (H + up));   // up: 위쪽 관중석
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, cv.width, cv.height);
-  ctx.setTransform(s, 0, 0, s, (cv.width - W * s) / 2 + M * s, (cv.height - H * s) / 2 + M * s);
+  ctx.setTransform(s, 0, 0, s, (cv.width - W * s) / 2 + M * s, (cv.height - (H + up) * s) / 2 + (M + up) * s);
+  Crowd.draw(ctx, M, s, (cv.width / s - W) / 2, performance.now());
   ctx.drawImage(courtImage(s, M), -M, -M, W, H);
   const line = (a, b, c, d) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); };
   const circle = (x, y, r, fill) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); fill ? ctx.fill() : ctx.stroke(); };
@@ -193,9 +210,15 @@ function draw(ctx, cv, g, showZone, keyName, view) {
     circle(b.x, b.y, R.ZONE);
   }
   ctx.setLineDash([]);
-  drawBallPath(ctx, g);
+  const corner = cornerPath(g);
+  if (corner) {
+    const trace = q => { ctx.beginPath(); q.forEach((o, i) => ctx[i ? 'lineTo' : 'moveTo'](...o)); };
+    ctx.lineCap = ctx.lineJoin = 'round';
+    drawCorner(corner, (q, c, w) => { trace(q); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); }, (q, c) => { trace(q); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); });
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; ctx.lineWidth = 0.06;
+  } else drawBallPath(ctx, g);
   const list = g.players.filter(p => !p.off);
-  const H2 = SPRITE_M / 2, art = new Map(list.map(p => [p, chairSprite(p.num - 1, COLORS[p.team], s)]));
+  const H2 = SPRITE_M / 2, art = new Map(list.map(p => [p, chairSprite(p.num - 1, COLORS[p.team], s, shirtColor(p))]));
   // 그림자를 먼저 깔아야 다른 휠체어 위에 얹히지 않는다
   for (const p of list) if (art.get(p)) {
     ctx.save(); ctx.translate(p.x + 0.1, p.y + 0.15); ctx.rotate(p.a);
