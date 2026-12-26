@@ -383,9 +383,9 @@ function setControl(g, c, p) {
   markUsers(g);
 }
 
-// 선수 전환 키: 공을 받기 좋은 순서로 다음 선수. 잇따라 누르면 차례로 넘어간다
+// 선수 전환 키: 공을 받기 좋은 순서로 다음 선수. 잇따라 누르면 차례로 넘어간다. 1명 고정 플레이에서는 바꾸지 않는다
 function swapControl(g, c) {
-  if (c.me < 0 || g.duel || g.state === 'halftime' || g.state === 'over') return;
+  if (!g.auto || c.me < 0 || g.duel || g.state === 'halftime' || g.state === 'over') return;
   const list = active(g, c.team).filter(p => p.id !== c.me && !g.ctrl.some(o => o !== c && o.me === p.id));
   if (!list.length) return;
   if (!(c.lock > 0)) c.seen = [];

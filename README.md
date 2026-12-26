@@ -14,7 +14,7 @@
 
 | 버전 | 바로 하기 | 내려받기 |
 |---|---|---|
-| 오리지널 (컴퓨터 키보드) | [하기](https://skylight0829-wq.github.io/power-soccer1handver/original/) | [ZIP](https://github.com/skylight0829-wq/power-soccer1handver/releases/download/v1.0/powersoccer-original.zip) |
+| 오리지널 (컴퓨터 키보드) | [하기](https://skylight0829-wq.github.io/power-soccer1handver/original/) | [ZIP](https://github.com/skylight0829-wq/power-soccer1handver/releases/latest/download/powersoccer-original.zip) |
 | 한손 마우스버전 (마우스 · 휴대폰) | [하기](https://skylight0829-wq.github.io/power-soccer1handver/onehand/) | [ZIP](https://github.com/skylight0829-wq/power-soccer1handver/releases/latest/download/powersoccer-onehand-mouse.zip) |
 | 3D (마우스 · 휴대폰) | [하기](https://skylight0829-wq.github.io/power-soccer1handver/3d/) | [ZIP](https://github.com/skylight0829-wq/power-soccer1handver/releases/latest/download/powersoccer-3d.zip) |
 
@@ -26,7 +26,7 @@
 | 탭 1번 | 전진슛 |
 | 빠르게 탭 2번 | 회전슛. 화면 맨 왼쪽은 오른쪽 회전, 맨 오른쪽은 왼쪽 회전, 가운데는 골문 쪽으로 자동 |
 
-선수는 공을 따라 자동으로 바뀝니다.
+선수는 공을 따라 자동으로 바뀝니다. 옵션의 **플레이 방식**에서 ‘1명 고정 플레이’를 고르면 한 선수로 계속 뜁니다.
 
 ## 실행하기
 
@@ -57,13 +57,20 @@
 2인용은 보류해 두었습니다. `rules.js`의 `TWO_PLAYERS`를 `true`로 바꾸면 켜집니다.
 `lan.js`와 `net.js`는 같은 Wi-Fi 대전용이며, 필요한 서버 프로그램은 이 저장소에 없습니다.
 
+## 배경음악
+
+| 파일 | 쓰임 | 곡 |
+|---|---|---|
+| `intro.mp3` | 메뉴, 경기 중 세 번째 곡 | 빵식이가 만든 곡 |
+| `main1.mp3` | 경기 중 첫 번째 곡 | [Racing Game Menu](https://opengameart.org/content/racing-game-menu) — MintoDog (CC0) |
+| `main2.mp3` | 경기 중 두 번째 곡 | [Fever Stadium](https://opengameart.org/node/162191) — MintoDog (CC0) |
+
 ## 빠진 파일
 
 다시 나눠 줘도 되는지 확인되지 않은 소리와 그림은 올리지 않았습니다. **없어도 게임은 됩니다.** 같은 이름으로 폴더에 넣으면 저절로 쓰입니다.
 
 | 파일 | 쓰임 | 없으면 |
 |---|---|---|
-| `intro.mp3`, `main.mp3` | 메뉴 음악, 경기 음악 | 음악이 나오지 않습니다 |
 | `sounds.js` | 호루라기, 휠체어 이동, 급정지 녹음 | 킥 소리만 납니다 |
 | `emblem-ydp.webp` | 인트로에 나오는 팀 엠블럼 | 그 장면에서 엠블럼이 빠집니다 |
 

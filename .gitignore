@@ -1,5 +1,8 @@
 # 다시 나눠 줘도 되는지 확인되지 않아 저장소에 올리지 않는 파일 (README의 '빠진 파일' 참고)
 *.mp3
+!intro.mp3
+!main1.mp3
+!main2.mp3
 sounds.js
 emblem-ydp.webp
 
