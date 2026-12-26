@@ -14,7 +14,7 @@ const Music = {
   set(name, restart) {
     this.now = name;
     for (const [k, a] of Object.entries(this.tracks)) if (k !== name) a.pause();
-    if (!name) return;
+    if (!name || !this.FILES[name]) return;
     const a = this.track(name);
     if (restart) a.currentTime = 0;
     a.volume = cfg.music;

@@ -1,12 +1,12 @@
-# powersoccer 한손 버전
+# powersoccer 한손 마우스버전
 
-휴대폰을 가로로 들고 **한 손가락으로** 하는 전동휠체어축구(파워축구) 게임입니다. 제작: 빵식이
+마우스나 **한 손가락으로** 하는 전동휠체어축구(파워축구) 게임입니다. 제작: 빵식이
 
 - 친선경기, 월드컵 16개국
 - 오른손·왼손 배치를 옵션에서 고릅니다
 - 라이브러리도, 설치도, 빌드도 필요 없습니다
 
-키보드로 하는 오리지널 버전도 아래에서 바로 할 수 있습니다.
+키보드로 하는 오리지널 버전과 입체 화면의 3D 버전도 아래에서 바로 할 수 있습니다.
 
 ## 바로 해보기
 
@@ -14,8 +14,9 @@
 
 | 버전 | 바로 하기 | 내려받기 |
 |---|---|---|
-| 오리지널 (컴퓨터 키보드) | [하기](https://skylight0829-wq.github.io/power-soccer1handver/original/) | [ZIP](https://github.com/skylight0829-wq/power-soccer1handver/releases/latest/download/powersoccer-original.zip) |
-| 한손 (휴대폰 · 마우스) | [하기](https://skylight0829-wq.github.io/power-soccer1handver/onehand/) | [ZIP](https://github.com/skylight0829-wq/power-soccer1handver/releases/latest/download/powersoccer-onehand.zip) |
+| 오리지널 (컴퓨터 키보드) | [하기](https://skylight0829-wq.github.io/power-soccer1handver/original/) | [ZIP](https://github.com/skylight0829-wq/power-soccer1handver/releases/download/v1.0/powersoccer-original.zip) |
+| 한손 마우스버전 (마우스 · 휴대폰) | [하기](https://skylight0829-wq.github.io/power-soccer1handver/onehand/) | [ZIP](https://github.com/skylight0829-wq/power-soccer1handver/releases/latest/download/powersoccer-onehand-mouse.zip) |
+| 3D (마우스 · 휴대폰) | [하기](https://skylight0829-wq.github.io/power-soccer1handver/3d/) | [ZIP](https://github.com/skylight0829-wq/power-soccer1handver/releases/latest/download/powersoccer-3d.zip) |
 
 ## 조작
 
@@ -48,6 +49,7 @@
 | 친선경기, 월드컵 | `cup.js` |
 | 시작 인트로 | `intro.js` |
 | 게임패드 (지금은 쓰지 않음) | `pad.js` |
+| 관중과 꽃가루 | `crowd.js` |
 | 효과음과 음악 재생 | `sfx.js`, `music.js` |
 | 화면 문구와 모양 | `index.html`, `style.css` |
 

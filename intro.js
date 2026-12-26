@@ -1,8 +1,9 @@
 'use strict';
-// 오프닝 인트로(10초): 회전킥 → 16개국 엠블럼 → 영등포FC → 로고 → 메인 화면.
-// 재생 중 아무 키·클릭·터치면 바로 메인 화면으로 넘어간다
+// 오프닝 인트로(10초): 회전킥 → 16개국 엠블럼 → 영등포FC → 로고 → 안내(종목 소개, 규칙 구분) → 메인 화면.
+// 영상에서 아무 키·클릭·터치면 안내로, 안내에서 누르면 메인 화면으로 넘어간다
 const Intro = {
   LEN: 10, KICK: 1.45, FLAGS: 2.2, STEP: 0.3, KOREA: 6.7, GATHER: 7.5, LOGO: 8.7, FADE: 9.4,
+  ABOUT: 4, RULES: 1,   // 안내 화면을 보여 주는 시간(초): 종목 소개, 실제 규칙과 게임 규칙 구분
   STILL: 2,   // 옵션 '2초': 정지 화면. 운영체제의 '동작 줄이기'가 켜져 있으면 이것이 기본값
   // 배경에 쓰는 국기 색. 순서가 곧 등장 순서이고 대한민국이 마지막
   COLORS: {
@@ -24,7 +25,7 @@ const Intro = {
   // ---- 재생과 건너뛰기 ----
   play(done) {
     if (this.on) return;
-    this.on = true; this.done = done; this.fired = 0; this.revealed = false;
+    this.on = true; this.guiding = false; this.done = done; this.fired = 0; this.revealed = false;
     this.still = cfg.intro === 'short';
     this.cv = $('introCv'); this.ctx = this.cv.getContext('2d');
     $('intro').style.opacity = 1; $('intro').hidden = false;
@@ -42,7 +43,7 @@ const Intro = {
       this.size();
       this.draw(this.ctx, this.cv.width, this.cv.height, this.still ? 8.6 : t);
       const fade = this.still ? end - 0.3 : this.FADE;
-      if (t >= fade) { this.reveal(); $('intro').style.opacity = 1 - (t - fade) / (end - fade); }
+      if (t >= fade) $('intro').style.opacity = 1 - (t - fade) / (end - fade) * 0.85;   // 어두워지며 안내로 이어진다
       this.raf = requestAnimationFrame(step);
     };
     this.raf = requestAnimationFrame(step);
@@ -50,9 +51,28 @@ const Intro = {
   reveal() { if (!this.revealed) { this.revealed = true; this.done(); } },   // 메뉴 음악 시작
   finish() {
     if (!this.on) return;
-    this.on = false; cancelAnimationFrame(this.raf);
+    cancelAnimationFrame(this.raf);
     $('intro').hidden = true; this.court = null;
     this.reveal();
+    if (!this.guiding) return this.guide();
+    this.on = false; $('guide').hidden = true;
+  },
+  // 안내: 종목 소개 → 실제 규칙과 게임에만 있는 규칙
+  guide() {
+    this.guiding = true; $('guide').hidden = false; $('guide').style.opacity = 1;
+    const IN = 0.2, OUT = 0.3, slides = [[$('guideAbout'), this.ABOUT], [$('guideRules'), this.RULES + IN]];
+    let i = 0, t = 0, last = performance.now();
+    const step = now => {
+      if (!this.on) return;
+      t += Math.min(0.1, Math.max(0, now - last) / 1000); last = now;   // 다른 탭에 있는 동안은 흐르지 않는다
+      if (i === 0 && t >= slides[0][1]) { t -= slides[0][1]; i = 1; }
+      if (i === 1 && t >= slides[1][1] + OUT) return this.finish();
+      slides.forEach(([el], k) => { el.hidden = k !== i; });
+      slides[i][0].style.opacity = this.clamp(t / IN);
+      if (i === 1) $('guide').style.opacity = 1 - this.clamp((t - slides[1][1]) / OUT);
+      this.raf = requestAnimationFrame(step);
+    };
+    step(last);
   },
   skip() { this.closeBus(); this.finish(); },
   // 건너뛰려고 누른 입력이 메인 화면의 버튼까지 누르지 않게 뗄 때까지 삼킨다

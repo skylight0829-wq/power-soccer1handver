@@ -2,19 +2,37 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>powersoccer 한손</title>
-<meta name="claude:search" content="powersoccer 한손은 휴대폰을 가로로 들고 한 손가락으로 하는 전동휠체어축구(파워축구) 게임입니다. 드래그로 이동하고 탭으로 전진슛, 빠르게 두 번 탭하면 회전슛입니다. 선수는 공을 따라 자동으로 바뀝니다. One-handed touch powerchair football.">
+<title>powersoccer 한손 마우스버전</title>
+<meta name="claude:search" content="powersoccer 한손 마우스버전은 휴대폰을 가로로 들고 한 손가락으로 하는 전동휠체어축구(파워축구) 게임입니다. 드래그로 이동하고 탭으로 전진슛, 빠르게 두 번 탭하면 회전슛입니다. 선수는 공을 따라 자동으로 바뀝니다. One-handed touch powerchair football.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="intro" role="img" aria-label="오프닝 인트로. 화면을 누르면 메인 화면으로 넘어갑니다" hidden><canvas id="introCv"></canvas><p>화면을 누르면 건너뜁니다</p></div>
+<div id="intro" role="img" aria-label="오프닝 인트로. 화면을 누르면 안내로 넘어갑니다" hidden><canvas id="introCv"></canvas><p>화면을 누르면 건너뜁니다</p></div>
+<div id="guide" role="status" hidden>
+  <div id="guideAbout">
+    <small>중증장애인을 위한 스포츠</small>
+    <h2>전동휠체어축구</h2>
+    <p>전동휠체어를 탄 선수 네 명이 한 팀이 되어<br>휠체어 앞의 풋가드로 공을 몰고 차는 실내 축구입니다.</p>
+    <p>조이스틱 하나로 달리고, 돌고, 슛합니다.</p>
+  </div>
+  <div id="guideRules" hidden>
+    <h2>두 가지 규칙이 있습니다</h2>
+    <div class="cols">
+      <div class="real"><b>실제 경기 규칙</b><span>2-on-1 · 골 에어리어 3인<br>세트피스 투터치</span></div>
+      <div class="fun"><b>게임에만 있는 재미 규칙</b><span>30초 퇴장 · 3초 안에 킥<br>경기 중 투터치</span></div>
+    </div>
+    <p>자세한 내용은 ‘안내’에서 볼 수 있습니다.</p>
+  </div>
+  <i>화면을 누르면 건너뜁니다</i>
+</div>
 <div id="rotate"><b>⟳</b>휴대폰을 가로로 돌려 주세요</div>
 <main>
   <p id="notice" role="status" hidden></p>
   <section id="title" aria-label="메인 화면">
     <div id="poster"><img src="title.webp" width="1920" height="1080" alt="체육관에서 주먹을 들고 환호하는 파워축구 선수 네 명과 축구공">
-      <h1><img src="logo.webp" width="1000" height="270" alt="powersoccer"></h1><p id="maker">제작:빵식이</p><p id="onehand">한손 버전 · 터치</p></div>
+      <h1><img src="logo.webp" width="1000" height="270" alt="powersoccer"></h1><p id="maker">제작:빵식이</p><p id="onehand">한손 마우스버전</p></div>
+    <button type="button" id="openCredits" class="art"><img src="btn-credits.webp" width="760" height="269" alt="제작배경"></button>
     <div id="titleBtns">
       <button type="button" id="openSettings" class="art "><img src="btn-option.webp" width="760" height="344" alt="옵션"></button>
       <button type="button" id="start" class="art big"><img src="btn-start.webp" width="760" height="344" alt="시작"></button>
@@ -23,6 +41,11 @@
     </div>
     <p id="summary" class="muted"></p>
     <button type="button" id="gate"><span>화면을 눌러 시작하세요</span></button>
+  </section>
+
+  <section id="credits" aria-label="제작배경" hidden>
+    <div id="creditsView"><div id="creditsRoll"></div></div>
+    <div id="creditsBar"><button type="button" id="creditsPause">멈춤</button><button type="button" id="creditsClose">닫기</button></div>
   </section>
 
   <section id="modeCard" class="card center" hidden>
@@ -58,6 +81,7 @@
     <div class="pickCols">
       <div id="nations"></div>
       <div id="teamCard"><h3 id="teamName"></h3><div id="radar"></div><p id="teamDesc"></p><p id="vsNote" class="muted"></p>
+        <div class="opt" id="pickLevelRow" hidden><span>컴퓨터 난이도</span><div id="pickLevel"></div></div>
         <div class="actions mid"><button type="button" id="pickOk" class="primary"></button><button type="button" id="pickBack">뒤로</button></div></div>
     </div>
   </section>
@@ -67,7 +91,7 @@
     <div class="actions mid"><button type="button" id="cupPlay" class="primary">경기 시작</button><button type="button" id="cupNew">새 월드컵</button><button type="button" id="cupHome">메인으로</button></div>
     <div id="cupPlayers" class="opt"><span>인원</span><div><button type="button" id="cupSolo">1인용</button><button type="button" id="cupDuo">2인용</button></div><small class="muted">2인용은 별도의 키보드나 게임패드가 필요합니다. 다음 경기부터 바뀝니다.</small></div>
     <div id="bracket"></div>
-    <p class="muted">조별리그는 승 3점·무 1점이며 순위는 승점, 골득실, 다득점, 추첨 순입니다. 조 1·2위가 8강에 갑니다. 8강부터는 지면 탈락하고, 동점이면 먼저 넣는 팀이 이깁니다.</p>
+    <p class="muted">조별리그는 승 3점·무 1점이며 순위는 승점, 골득실, 다득점, 추첨 순입니다. 조 1·2위가 8강에 갑니다. 8강부터는 지면 탈락하고, 동점이면 승부차기(옵션에서 끄면 먼저 넣는 팀이 이기는 연장전)로 가립니다.</p>
   </section>
 
   <dialog id="cupAsk" class="card center" aria-labelledby="cupAskTitle" aria-describedby="cupAskText">
@@ -79,8 +103,12 @@
   <section id="pauseCard" class="card center" hidden>
     <h2>일시정지</h2>
     <p id="pauseScore"></p>
+    <div class="matchLog"></div>
+    <div id="restartAsk" hidden><b>처음부터 다시 시작할까요?</b><small>지금 점수와 기록은 사라집니다.</small>
+      <div class="actions mid"><button type="button" id="restartYes" class="primary">재시작</button><button type="button" id="restartNo">취소</button></div></div>
     <div id="pauseBtns">
       <button type="button" id="resume" class="art big"><img src="btn-resume.webp" width="760" height="344" alt="경기재개"></button>
+      <button type="button" id="restart" class="art big"><img src="btn-again.webp" width="760" height="344" alt="재시작"></button>
       <button type="button" id="pauseOptions" class="art "><img src="btn-option.webp" width="760" height="344" alt="옵션"></button>
       <button type="button" id="pauseKeys" class="art gone"><img src="btn-keys.webp" width="760" height="241" alt="키 변경"></button>
       <button type="button" id="pauseInfo" class="art "><img src="btn-info.webp" width="760" height="269" alt="안내"></button>
@@ -99,12 +127,18 @@
     <div id="matchOpts">
       <div class="opt gone" id="playRow"><span>게임 방식</span><div id="play"></div></div>
       <div class="opt"><span>경기 시간</span><div id="minutes"></div><small class="muted">전반·후반 각각의 시간</small></div>
-      <div class="opt" id="levelRow"><span>난이도</span><div id="level"></div></div>
+      <div class="opt"><span>반칙</span><div id="fouls"></div><small class="muted">‘적용’이면 경고 2번에 30초 퇴장. ※ 게임에만 있는 규칙으로 실제 경기와는 무관합니다.</small></div>
+      <div class="opt"><span>투터치</span><div id="double"></div><small class="muted">한 선수가 공을 연속 두 번 차면 반칙. 실제 규칙은 ‘세트피스만’입니다. 반칙이 ‘적용’일 때만 씁니다.</small></div>
+      <div class="opt"><span>동점일 때</span><div id="shootout"></div><small class="muted">1대1로 5번씩 차고, 같으면 한 명씩 더 찹니다. 월드컵 조별리그는 무승부 그대로입니다.</small></div>
+      <div class="opt" id="levelRow"><span>난이도</span><div id="level"></div><small class="muted">컴퓨터 팀과 겨룰 때만 적용</small></div>
     </div>
+    <div class="opt"><span>프리킥 수비</span><div id="wall"></div><small class="muted">우리 진영에서 상대가 프리킥을 찰 때 골키퍼와 수비수가 서는 모양. ‘매번 고르기’는 경기를 멈추고 물어봅니다.</small></div>
+    <div class="opt"><span>코너킥 수비</span><div id="cornerWall"></div><small class="muted">상대 코너킥 때 골키퍼와 수비수가 서는 모양. 두 사람 모두 공에서 5m 밖에 섭니다.</small></div>
     <div class="opt"><span>쓰는 손</span><div id="hand"></div></div>
     <div class="opt gone" id="switchRow"><span>선수 전환</span><div id="switch"></div></div>
     <div class="opt gone"><span>조작 방식</span><div id="control"></div></div>
     <div class="opt"><span>2-on-1 원(3m)</span><div id="zone"></div></div>
+    <div class="opt"><span>관중</span><div id="crowd"></div><small class="muted">‘신나게’는 골이 나면 뛰면서 환호하고, ‘잔잔하게’는 일어나 손만 흔듭니다.</small></div>
     <div class="opt"><span>효과음</span><div id="sound"></div></div>
     <div class="opt"><span>배경음악</span><div id="music"></div></div>
     <div class="opt"><span>오프닝 인트로</span><div id="introOpt"></div></div>
@@ -130,14 +164,19 @@
     <h2>적용한 경기 규칙</h2>
       <ul>
         <li>팀당 4명(골키퍼 포함), 최고 속도 10km/h, 지름 33cm 공</li>
-        <li>골키퍼는 올라운더로, 골 에어리어 밖에 나가 패스·슛을 할 수 있습니다. 컴퓨터 골키퍼도 팀이 안전하게 공을 가지면 올라갑니다.</li>
-        <li>2-on-1: 상대가 공 3m 안에 있을 때 같은 팀 두 명이 3m 안에 있으면 간접 프리킥. 자기 골 에어리어의 골키퍼는 예외</li>
+        <li>골키퍼는 같은 팀 선수와 다른 색 상의를 입습니다. 휠체어 차체는 팀 색 그대로입니다.</li>
+        <li>골키퍼는 올라운더로, 골 에어리어 밖에 나가 패스·슛을 할 수 있습니다. 컴퓨터가 움직이는 골키퍼도 팀이 공을 가지면 우리 진영에서부터 나와 공격에 가담합니다. 이때 가장 뒤의 수비수가 하프라인 아래에서 골키퍼 역할을 대신하고, 역습을 당하면 공과 골대 사이를 막아 골키퍼가 돌아올 시간을 법니다. 퇴장으로 3명일 때는 골키퍼가 골대를 지킵니다.</li>
+        <li>2-on-1: 상대가 공 3m 안에 있을 때 같은 팀 두 명이 3m 안에 함께 머물거나, 그 안에서 동료가 건드린 공을 이어서 건드리면 간접 프리킥. 휠체어 일부만 들어가도 셉니다. 자기 골 에어리어의 골키퍼는 예외이고, 물러나는 선수는 조금 봐줍니다.</li>
+        <li>투터치: 킥오프, 프리킥, 킥인, 골킥, 코너킥을 찬 선수는 다른 선수가 닿기 전에 공에 다시 닿으면 안 됩니다. 어기면 상대의 간접 프리킥입니다. 경기 중에는 한 선수가 연속 두 번 차면 반칙이고, 밀고 가는 드리블은 됩니다. <b>※ 경기 중 투터치는 게임에만 있는 규칙이며, 실제 경기에서는 세트피스에만 적용됩니다. 옵션에서 바꿀 수 있습니다.</b></li>
         <li>골 에어리어 3인: 자기 골 에어리어에 3명 이상이면 상대의 간접 프리킥</li>
-        <li>래밍(옆·뒤 들이받기), 회전 중 접촉: 직접 프리킥, 골 에어리어 안이면 페널티킥. 반복하면 경고·퇴장</li>
-        <li>킥인, 골킥, 코너킥, 킥오프, 드롭볼. 세트피스 때 상대는 5m 밖, 키커는 연속 두 번 터치 불가</li>
+        <li>래밍(옆·뒤 들이받기), 회전 중 접촉: 직접 프리킥, 골 에어리어 안이면 페널티킥. 한 선수가 3번 할 때마다 경고</li>
+        <li>경고 2번이면 30초 퇴장: 그동안 3명이 경기하고, 30초가 지나면 경기를 잠시 멈춘 뒤 퇴장한 선수가 다시 들어옵니다. 골키퍼가 퇴장하면 동료 한 명이 대신 골대를 지킵니다. <b>※ 게임 안에서만 적용되는 규칙으로, 실제 경기에는 해당하지 않습니다.</b></li>
+        <li>옵션에서 반칙을 ‘없음’으로 하면 2-on-1, 골 에어리어 3인, 래밍, 회전 중 접촉, 투터치를 불지 않고 경고와 퇴장도 없습니다.</li>
+        <li>킥인, 골킥, 코너킥, 킥오프, 드롭볼. 세트피스 때 상대는 5m 밖</li>
+        <li>킥오프: 공을 차기 전에는 양 팀 모두 하프라인을 넘을 수 없습니다. 고른 전술의 대형으로 시작하며, 밸런스는 골키퍼·양쪽 윙·공격수가 다이아몬드로 섭니다.</li>
         <li>간접 프리킥은 다른 선수가 닿기 전에는 득점 불가</li>
         <li>프리킥·코너킥은 3초 안에 차야 합니다. 못 차면 상대의 간접 프리킥입니다. 남은 시간은 소리로도 알려 줍니다. <b>※ 게임성을 높이기 위해 넣은 규칙으로, 실제 경기와는 무관합니다.</b></li>
-        <li>자기 진영에서 상대가 프리킥·코너킥을 차면 골키퍼와 수비수 1명이 골라인에 섭니다. 골라인의 골포스트 사이에서는 5m 안에 있을 수 있습니다.</li>
+        <li>자기 진영에서 상대가 프리킥·코너킥을 차면 골키퍼와 수비수 1명이 골대를 막습니다. 프리킥이면 경기가 잠깐 멈추고 <b>나란히 벽, 앞뒤 두 겹, 골라인 나눠 막기</b> 가운데 고를 수 있습니다코너킥이면 <b>ㄱ자 수비, 골라인 나눠 막기</b> 가운데 고릅니다(옵션에서 하나로 정해 둘 수도 있습니다). 프리킥 때 골라인의 골포스트 사이에서는 5m 안에 있을 수 있지만, 코너킥 때는 골키퍼도 5m 밖에 섭니다.</li>
       </ul>
       <p class="muted">FIPFA 규칙을 게임에 맞게 옮긴 것으로, 공식 인증 프로그램이 아닙니다. 반칙 유예 시간과 경고 기준은 게임 설정이며, 경기 시간은 실제(20분씩 2쿼터)보다 짧습니다.</p>
     <h2>조작법</h2>
@@ -147,7 +186,8 @@
         <li><b>빠르게 탭 2번</b>: 회전슛. 두 번째 탭에서 바로 나갑니다. 화면을 왼쪽부터 1~5번으로 나눠, <b>1번</b> 구역은 오른쪽(↻) 회전, <b>5번</b> 구역은 왼쪽(↺) 회전, <b>2~4번</b>은 상대 골문 쪽(노란 화살표)으로 자동 선택합니다. 구역과 세기는 첫 번째 탭을 누른 곳과 순간의 게이지로 정합니다.</li>
         <li>선수는 공이 흘러가는 방향에 따라 자동으로 바뀝니다. 노란 원이 지금 조종하는 선수입니다.</li>
         <li>수비력이 높은 상대가 가까이 붙으면 킥이 더 흔들립니다.</li>
-        <li>월드컵은 4개 조의 조별리그(3경기) 뒤 조 1·2위가 8강 토너먼트를 치릅니다. 토너먼트에서 동점이면 먼저 넣는 팀이 이깁니다.</li>
+        <li>월드컵은 4개 조의 조별리그(3경기) 뒤 조 1·2위가 8강 토너먼트를 치릅니다. 토너먼트에서 동점이면 승부차기를 하고, 옵션에서 승부차기를 끄면 먼저 넣는 팀이 이기는 연장전을 합니다.</li>
+        <li>1대1 승부차기: 페널티킥을 얻거나 경기가 동점으로 끝나면 키커와 골키퍼만 겨룹니다. 키커는 8초 안에 한 번 차고, 골키퍼는 골라인을 따라 위아래로 움직여 막습니다. 동점일 때는 5번씩 번갈아 찹니다. <b>※ 게임에 맞게 만든 방식으로 실제 경기와 다를 수 있습니다.</b></li>
         <li class="two" hidden>2인용: 친선경기와 월드컵에서 고릅니다. 1P는 터치, 2P는 휴대폰에 연결한 별도의 키보드나 게임패드를 씁니다. 둘이 한 팀이 되거나, 친선경기에서는 각자 팀을 골라 겨룰 수도 있습니다.</li>
       </ul>
     <div class="actions"><button type="button" id="infoBack" class="primary">돌아가기</button></div>
@@ -192,7 +232,11 @@
     <div class="field">
       <canvas id="cv"></canvas>
       <div id="banner" hidden><div id="bTitle"></div><div id="bSub"></div></div>
-      <div id="goalFx" aria-live="polite" hidden><b>골!</b><span id="goalSub"></span></div>
+      <div id="outTag" role="timer" hidden></div>
+      <div id="duelTip" hidden></div>
+      <div id="ruleTip" hidden></div>
+      <div id="wallPick" role="group" aria-labelledby="wallTitle" hidden><b id="wallTitle"></b><div id="wallBtns"></div><small>원하는 수비를 누르면 경기가 이어집니다</small></div>
+      <div id="goalFx" aria-live="polite" hidden><b id="goalWord">골!</b><span id="goalSub"></span></div>
     </div>
     <div class="side"><button id="pauseBtn" type="button">❚❚<small>일시정지</small></button></div>
     <div class="zone z1"><span><b>1</b>두 번 탭<br>↻ 오른쪽 회전</span></div>
@@ -201,11 +245,11 @@
   </section>
 
   <section id="half" class="card center" hidden>
-    <h2>전반 종료</h2><p id="halfScore"></p><p class="muted">후반에는 진영을 바꿉니다.</p>
+    <h2>전반 종료</h2><p id="halfScore"></p><div class="matchLog"></div><p class="muted">후반에는 진영을 바꿉니다.</p>
     <button id="second" class="primary">후반 시작</button><p id="waitHalf" class="muted">방장이 후반을 시작하기를 기다리는 중</p>
   </section>
   <section id="over" class="card center" hidden>
-    <h2 id="result"></h2><p id="finalScore"></p>
+    <h2 id="result"></h2><p id="finalScore"></p><div class="matchLog"></div>
     <div class="actions mid"><button type="button" id="cupNext" class="primary">대진표 보기</button><button type="button" id="again" class="art big"><img src="btn-again.webp" width="760" height="344" alt="다시하기"></button><button type="button" id="menuBtn" class="art "><img src="btn-home.webp" width="760" height="241" alt="메인으로"></button></div><p id="waitOver" class="muted">방장이 다시 시작하면 이어집니다</p>
   </section>
 </main>
@@ -215,6 +259,7 @@
 <script src="game.js"></script>
 <script src="ai.js"></script>
 <script src="court.js"></script>
+<script src="crowd.js"></script>
 <script src="render.js"></script>
 <script src="sounds.js"></script>
 <script src="sfx.js"></script>
@@ -222,7 +267,9 @@
 <script src="net.js"></script>
 <script src="pad.js"></script>
 <script src="intro.js"></script>
+<script src="wall.js"></script>
 <script src="ui.js"></script>
+<script src="credits.js"></script>
 <script src="cup.js"></script>
 <script src="touch.js"></script>
 </body>
