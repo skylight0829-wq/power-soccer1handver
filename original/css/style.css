@@ -23,7 +23,7 @@ kbd { background: #fff; border: 1px solid #9aa5b5; border-radius: 4px; padding: 
 .scorebar { display: flex; justify-content: center; align-items: center; gap: 18px; font-size: 1.3rem; font-weight: 700; flex-wrap: wrap; }
 #n0, #n1 { border-bottom: 5px solid; padding: 0 2px; }
 .field { position: relative; margin: 8px 0; }
-#cv { width: 100%; aspect-ratio: 30.8 / 17.8; max-height: calc(100vh - 170px); display: block; border-radius: 10px; }
+#cv { width: 100%; aspect-ratio: 30.8 / 19.3; max-height: calc(100vh - 170px); display: block; border-radius: 10px; }
 #banner { color: #fff; position: absolute; top: 8%; left: 50%; transform: translateX(-50%); background: rgba(10,14,20,.85); padding: 8px 24px; border-radius: 10px; text-align: center; pointer-events: none; white-space: nowrap; }
 #bTitle { font-size: 1.4rem; font-weight: 800; }
 .hud { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: center; align-items: center; }
@@ -82,8 +82,8 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
 /* 일시정지 메뉴 */
 #pauseCard { padding: 28px 16px; } #pauseScore { font-size: 1.6rem; font-weight: 800; margin: 4px 0 16px; }
 #pauseBtns { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 18px; max-width: 620px; margin: 0 auto 16px; }
-#pauseBtns .art { width: 250px; } #pauseBtns #resume { width: 330px; margin: 0 100px; }
-@media (max-width: 620px) { #pauseBtns .art { width: 45%; } #pauseBtns #resume { width: 100%; margin: 0; } }
+#pauseBtns .art { width: 250px; } #pauseBtns .art.big { width: 290px; }
+@media (max-width: 620px) { #pauseBtns .art { width: 45%; } #pauseBtns .art.big { width: 48%; } }
 /* 세로로 긴 화면에서는 그림을 정사각형으로 */
 @media (max-aspect-ratio: 1/1) {
   #title { width: min(100%, calc(100vh - 32px)); }
@@ -174,3 +174,75 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
 #keyBubble::after { top: -10px; border-bottom: 13px solid #fff3b8; }
 #cupAsk { margin: auto; width: min(440px, 92vw); padding: 24px 18px; color: inherit; box-shadow: 0 16px 50px rgba(0,0,0,.5); }
 #cupAsk::backdrop { background: rgba(10,16,30,.6); }
+#pickLevelRow { justify-content: center; } #pickLevelRow > span { width: auto; }
+
+/* 골·경고 기록 */
+.matchLog { display: flex; justify-content: center; gap: 8px 28px; max-width: 620px; max-height: 26vh; margin: 0 auto 16px; overflow-y: auto; }
+.matchLog p { margin: 0; }
+.matchLog ul { flex: 1 1 0; margin: 0; padding: 0; list-style: none; text-align: left; }
+.matchLog ul:first-child { display: flex; flex-direction: column; align-items: flex-end; }
+.matchLog li { margin: 3px 0; white-space: nowrap; }
+.matchLog i { display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 50%; background: #1f6fe0; vertical-align: -1px; }
+.matchLog i.own { background: #d5392b; }
+.matchLog i.yellow, .matchLog i.off { height: 16px; border-radius: 2px; background: #ffc400; box-shadow: 0 0 0 1px #8a6a00; vertical-align: -3px; }
+.matchLog i.off { background: #d5392b; box-shadow: none; }
+#goalFx.own b { font-size: min(17vw, 48vh); }
+@media (max-height: 480px) { .matchLog { font-size: .85rem; margin-bottom: 6px; max-height: 24vh; } .matchLog li { margin: 1px 0; } }
+
+/* 퇴장한 선수의 원형 타이머 */
+#outTag { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; width: max-content; max-width: 96%; padding: 5px 12px 4px; border-radius: 14px; background: rgba(10,14,20,.8); color: #fff; text-align: center; pointer-events: none; }
+#outTag svg { display: block; width: 74px; height: 74px; margin: 0 auto; }
+#outTag circle { fill: none; stroke-width: 8; } #outTag .base { stroke: rgba(255,255,255,.22); }
+#outTag .run { stroke: #ff4a3d; stroke-dasharray: 100; transform: rotate(-90deg); transform-origin: 50% 50%; }
+#outTag text { fill: #fff; font-size: 25px; font-weight: 900; text-anchor: middle; dominant-baseline: central; }
+#outTag b { display: block; font-size: .88rem; white-space: nowrap; } #outTag small { flex-basis: 100%; font-size: .7rem; opacity: .85; }
+#banner.low { top: 34%; }
+@media (max-height: 480px) { #outTag svg { width: 54px; height: 54px; } #outTag b { font-size: .78rem; } #banner.low { top: 36%; } }
+/* 1대1 승부차기 */
+#duelTip { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 14px; width: max-content; max-width: 96%; padding: 6px 16px; border-radius: 10px; background: rgba(10,14,20,.85); color: #fff; pointer-events: none; }
+#duelTip b { font-size: 1.3rem; } #duelTip em { flex-basis: 100%; text-align: center; font-style: normal; font-weight: 800; color: #ffe600; }
+#duelTip i { display: inline-block; width: 1.1em; text-align: center; font-style: normal; font-weight: 900; } #duelTip .in { color: #5fe37a; } #duelTip .no { color: #ff6a5e; }
+/* 골 꽃가루 */
+#confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#ruleTip { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: max-content; max-width: 70%; padding: 5px 14px; border-radius: 9px; background: rgba(120,16,10,.9); color: #fff; font-weight: 800; font-size: .95rem; text-align: center; pointer-events: none; }
+#restartAsk { margin: 10px auto 14px; padding: 16px; max-width: 460px; border-radius: 12px; background: rgba(20,35,61,.08); text-align: center; }
+#restartAsk b { display: block; font-size: 1.25rem; } #restartAsk small { display: block; margin: 4px 0 12px; }
+/* 실행 안내: 종목 소개와 규칙 구분 */
+#guide { position: fixed; inset: 0; z-index: 101; display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 50% 35%, #17386f, #050b1a 75%); color: #fff; text-align: center; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+#guide > div { width: min(920px, 100%); } #guide > i { position: absolute; right: 16px; top: 12px; padding: .3em .9em; border-radius: 999px; background: rgba(3,8,24,.6); font-size: 14px; font-style: normal; }
+#guide h2 { margin: .25em 0 .45em; color: #fff; font-size: clamp(1.7rem, 6vmin + .6rem, 3.6rem); font-weight: 900; line-height: 1.15; }
+#guide small { display: inline-block; padding: .3em 1em; border-radius: 999px; background: #d9f21c; color: #14233d; font-size: clamp(1rem, 2.6vmin + .4rem, 1.5rem); font-weight: 800; }
+#guide p { margin: .5em 0; font-size: clamp(1rem, 2.4vmin + .45rem, 1.45rem); line-height: 1.55; word-break: keep-all; }
+#guide .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 0 14px; }
+#guide .cols > div { padding: 18px 12px; border-radius: 14px; background: rgba(255,255,255,.1); border: 3px solid #4fa3ff; } #guide .cols .fun { border-color: #ffb52e; }
+#guide .cols b { display: block; margin-bottom: .4em; font-size: clamp(1.15rem, 3.2vmin + .4rem, 1.8rem); color: #8cc4ff; word-break: keep-all; } #guide .fun b { color: #ffc95c; }
+#guide .cols span { font-size: clamp(.95rem, 2.2vmin + .4rem, 1.3rem); line-height: 1.5; word-break: keep-all; }
+@media (max-width: 560px) { #guide .cols { grid-template-columns: 1fr; } }
+/* 제작배경: 엔딩크레딧 */
+#openCredits { position: absolute; z-index: 1; right: 2.5%; top: 11.5%; width: 17%; }
+#credits { position: fixed; inset: 0; z-index: 90; background: radial-gradient(circle at 50% 45%, #10233f, #03060d 70%); color: #fff; }
+#creditsView { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; text-align: center; -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
+#creditsView::-webkit-scrollbar { display: none; }
+#creditsRoll { width: min(900px, 100%); margin: 0 auto; padding: 72vh 20px 46vh; box-sizing: border-box; word-break: keep-all; }
+#creditsRoll > * { margin: 0 0 1.1em; white-space: pre-line; color: #fff; }
+#creditsRoll p { font-size: clamp(1.05rem, 2.6vmin + .5rem, 1.7rem); line-height: 1.7; }
+#creditsRoll h2 { margin: 0 0 1em; font-size: clamp(1.6rem, 5vmin + .6rem, 3.1rem); font-weight: 900; line-height: 1.25; }
+#creditsRoll h3 { margin: 1.7em 0 .3em; color: #ffc95c; font-size: clamp(1.1rem, 2.8vmin + .5rem, 1.8rem); font-weight: 800; }
+#creditsRoll .cr-logo { display: block; width: min(460px, 70%); height: auto; margin: 0 auto 1.4em; }
+#creditsRoll .cr-small { color: #b9c9e2; margin-bottom: .3em; } #creditsRoll .cr-gap { height: 24vh; margin: 0; }
+#creditsRoll .cr-big { font-size: clamp(1.4rem, 4vmin + .5rem, 2.4rem); font-weight: 800; line-height: 1.4; }
+#creditsRoll .cr-end { margin: 0; font-size: clamp(2rem, 7vmin + .5rem, 4rem); font-weight: 900; line-height: 1.3; }
+#creditsBar { position: absolute; right: 16px; top: 12px; display: flex; gap: 8px; }
+#creditsBar button { min-width: 76px; min-height: 44px; padding: 6px 16px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; background: rgba(8,20,48,.85); color: #fff; font-weight: 700; }
+#creditsBar button:focus-visible { outline: 3px solid #ffc95c; outline-offset: 2px; }
+/* 프리킥 수비 고르기 */
+#wallPick { position: absolute; z-index: 6; right: 2.5%; top: 50%; transform: translateY(-50%); width: min(310px, 44%); padding: 12px; box-sizing: border-box; border-radius: 14px; background: rgba(8,16,34,.93); color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+#wallPick.left { right: auto; left: 2.5%; }
+#wallPick > b { display: block; margin: 0 2px 8px; font-size: 1.1rem; } #wallPick > small { display: block; margin: 8px 2px 0; color: #c3d0e6; line-height: 1.35; }
+#wallBtns { display: grid; gap: 7px; }
+#wallBtns button { display: block; width: 100%; min-height: 54px; margin: 0; padding: 7px 10px; border: 2px solid #48618d; border-radius: 10px; background: #17294d; color: #fff; text-align: left; line-height: 1.3; }
+#wallBtns button b { display: block; font-size: 1.05rem; } #wallBtns button small { color: #d5deee; }
+#wallBtns i { display: inline-block; min-width: 1.5em; margin-right: 6px; border-radius: 5px; background: #fff; color: #14233d; font-style: normal; font-weight: 800; text-align: center; }
+#wallBtns button[aria-pressed=true] { border-color: #d9f21c; background: #24468a; } #wallBtns button:focus-visible { outline: 3px solid #ffc95c; outline-offset: 1px; }
+#wallBtns button:disabled { opacity: .6; }
+@media (max-height: 500px) { #wallPick { padding: 8px; } #wallPick > b { margin-bottom: 5px; font-size: 1rem; } #wallPick > small { display: none; } #wallBtns { gap: 5px; } #wallBtns button { min-height: 48px; padding: 4px 9px; } }

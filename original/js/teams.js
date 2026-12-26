@@ -48,3 +48,25 @@ function teamColors(mine, theirs) {
   const c = nation(mine).c, t = nation(theirs);
   return [c, [t.c, t.a, '#22252c', '#f2f2f2'].find(x => far(c, x))];
 }
+
+// 골키퍼 상의 색: 두 팀 상의와도, 서로와도 가장 잘 구분되는 색을 고른다 (눈에 보이는 색 차이로 비교)
+const KEEPER_COLORS = ['#12b04c', '#8b3ff0', '#ff4fb0', '#10c6cf', '#ff7a1a'];
+const labOf = h => {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const f = v => v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116;
+  const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505), y = f(0.2126 * r + 0.7152 * g + 0.0722 * b), z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+};
+const colorGap = (a, b) => { const p = labOf(a), q = labOf(b); return Math.hypot(...p.map((v, i) => v - q[i])); };
+const keeperMemo = {};
+function keeperColors(colors) {
+  const key = colors.join();
+  if (keeperMemo[key]) return keeperMemo[key];
+  let best = null, top = -1;
+  for (const a of KEEPER_COLORS) for (const b of KEEPER_COLORS) {
+    if (a === b) continue;
+    const gap = Math.min(colorGap(a, b), ...colors.flatMap(c => [colorGap(a, c), colorGap(b, c)]));
+    if (gap > top) { top = gap; best = [a, b]; }
+  }
+  return keeperMemo[key] = best;
+}

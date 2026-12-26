@@ -49,8 +49,10 @@ try {
 if (!(window.LAN && ['host', 'guest'].includes(cfg.play))) cfg.play = 'solo';
 if (window.LAN && window.LAN.guest) cfg.play = 'guest';   // 주소를 입력해 들어온 친구는 참가하기로 시작
 cfg.friendMode = 'versus';
-// 한손 버전은 혼자, 자동 선수 선택, 화면 방향 조작으로 고정
-Object.assign(cfg, { play: 'solo', switch: 'auto', control: 'screen' });
+if (cfg.switch !== 'fixed') cfg.switch = 'auto';
+if (![0, 1, 2, 3].includes(cfg.me)) cfg.me = 3;
+// 한손 버전은 혼자, 화면 방향 조작으로 고정
+Object.assign(cfg, { play: 'solo', control: 'screen' });
 if (cfg.hand !== 'left') cfg.hand = 'right';
 if (!['side', 'follow', 'sky'].includes(cfg.camera)) cfg.camera = 'side';
 if (!TACTICS[cfg.tactic2]) cfg.tactic2 = 'balanced';
@@ -142,6 +144,31 @@ function bindKey(code) {
   binding = null; renderKeys();
 }
 
+// 내 선수 고르기. 경기 중에는 퇴장한 선수나 2P가 맡은 선수로, 또 승부차기 중에는 바꿀 수 없다
+const canPick = i => !game || role === 'guest' || game.ctrl[0].me === i ||
+  !(game.duel || game.shootout || game.players[i].off || game.ctrl.some(c => c.me === i));
+function pickMe(i) {
+  if (!canPick(i)) return;
+  cfg.me = i; save();
+  if (game && role !== 'guest' && game.ctrl[0].me !== i) { game.ctrl[0].fixed = undefined; setControl(game, game.ctrl[0], game.players[i]); }
+  renderSetup();
+}
+// 1명 고정 플레이를 고르면 바로 아래에서 어느 선수로 뛸지 정한다
+function renderMe(mine) {
+  const fixed = cfg.switch === 'fixed', box = $('mePick');
+  $('switchHint').textContent = fixed ? '고른 선수 1명으로 계속 뜁니다. 페널티킥·승부차기와 30초 퇴장 때만 잠시 다른 선수를 맡습니다.'
+    : '공을 받기 좋은 선수로 자동으로 바뀌고, 직접 바꿀 수도 있습니다.';
+  $('meRow').hidden = !fixed || $('switchRow').hidden;
+  box.innerHTML = '';
+  cfg.squad.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = `${i + 1}번 ${ROLES[s.role].name}`; b.disabled = !canPick(i);
+    b.setAttribute('aria-pressed', i === mine);
+    b.onclick = () => pickMe(i);
+    box.appendChild(b);
+  });
+}
+
 function renderSetup() {
   seg('minutes', [3, 4, 5].map(m => [m, `${m}분 (총 ${m * 2}분)`]), 'minutes');
   // 1인용·2인용은 친선경기에서 고른다. 여기서는 와이파이 대전만
@@ -152,7 +179,7 @@ function renderSetup() {
   // 게임 방식은 옵션 화면에서만 보여 준다
   const halves = () => `전·후반 ${cfg.minutes}분 (총 ${cfg.minutes * 2}분)`;
   $('summary').textContent = (cfg.play === 'solo' ? [cfg.hand === 'left' ? '왼손' : '오른손', halves(), '난이도 ' + LEVELS[cfg.level].name, TACTICS[cfg.tactic].name, ...(cfg.fouls ? [] : ['반칙 없음'])] : cfg.play === 'guest' ? [] : [halves()]).join(' · ');
-  seg('switch', [['auto', '자동 (공 따라)'], ['fixed', '한 선수 고정']], 'switch');
+  seg('switch', [['auto', '선수 전환 플레이'], ['fixed', '1명 고정 플레이']], 'switch');
   seg('shootout', [[true, '승부차기'], [false, '사용 안 함']], 'shootout');
   seg('fouls', [[true, '적용'], [false, '없음']], 'fouls');
   seg('wall', [['ask', '매번 고르기'], ...Object.entries(WALLS).map(([k, v]) => [k, v.name])], 'wall');
@@ -187,13 +214,11 @@ function renderSetup() {
     const st = playerStats(game ? game.teams[0] : cfg.team, s.role);
     row.className = 'row' + (i === mine ? ' me' : '');
     row.innerHTML = `<b>${i + 1}번</b>
-      <label class="pick"><input type="radio" name="me" ${i === mine ? 'checked' : ''}> ${game ? '지금 조종' : '내가 시작'}</label>
+      <label class="pick"><input type="radio" name="me" ${i === mine ? 'checked' : ''} ${canPick(i) ? '' : 'disabled'}> ${game ? '지금 조종' : '내가 시작'}</label>
       <select aria-label="${i + 1}번 포지션">${roles.map(r => `<option value="${r}" ${r === s.role ? 'selected' : ''}>${ROLES[r].name}</option>`).join('')}</select>
       <span class="gauge">전진킥 <b>${st.fwd}</b></span><span class="gauge">회전킥 <b>${st.spin}</b></span>`;
     row.querySelector('[type=radio]').onchange = () => {
-      cfg.me = i; save();
-      if (game && role !== 'guest' && !game.ctrl.some(c => c.me === i)) { game.ctrl[0].me = i; markUsers(game); }
-      renderSetup();
+      pickMe(i);
     };
     row.querySelector('select').onchange = e => {
       const other = cfg.squad.find(o => o !== s && o.role === e.target.value);
@@ -205,6 +230,7 @@ function renderSetup() {
   const mine = game && role !== 'guest' ? game.ctrl[0].me : cfg.me;
   const pos = ROLES[cfg.squad[mine].role].name, ro = (pos.charCodeAt(pos.length - 1) - 0xAC00) % 28 ? '으로' : '로';   // 받침이 있으면 '으로'
   $('squadNow').textContent = `${TACTICS[cfg.tactic].name} · ${mine + 1}번 ${pos}${game ? ' 조종 중' : ro + ' 시작'}`;
+  renderMe(mine);
   renderKeys();
   syncLive();
 }
@@ -289,6 +315,7 @@ function show(m) {
   $('squadCard').hidden = m !== 'squad';
   $('openSquad').hidden = !editable;
   $('switchRow').hidden = guest && m === 'options';
+  $('meRow').hidden = cfg.switch !== 'fixed' || $('switchRow').hidden;
   $('setupTitle').textContent = editable ? '옵션' : '옵션 · 전술은 방장이 정합니다';
   $('lobby').hidden = m !== 'lobby';
   $('pick').hidden = m !== 'pick';

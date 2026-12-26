@@ -52,6 +52,8 @@ function renderPick() {
   $('vsNote').textContent = !opp ? '' : pick.id === cfg.team
     ? `같은 나라 대결: ${vs ? '1P' : '내'} 팀은 홈 색, ${vs ? '2P' : '상대'} 팀은 원정 색을 입습니다.`
     : `파란 선·숫자: ${n.name} / 빨간 선·숫자: ${nation(cfg.team).name}(${vs ? '1P' : '내'} 팀)`;
+  // 난이도는 컴퓨터 팀과 겨룰 때만 고른다: 1인용과 2인용 한 팀. 팀 대결에는 컴퓨터 팀이 없다
+  $('pickLevelRow').hidden = vs || pick.step === 'my';
   $('pickOk').textContent = { my: '이 팀으로', opp: '경기 시작', cup: '월드컵 참가' }[pick.step];
 }
 function confirmPick() {
@@ -100,12 +102,15 @@ function simulate(a, b, draws) {
   return { a, b, sa: aWins ? win : lose, sb: aWins ? lose : win };
 }
 // mine: 내가 치른 경기의 [내 점수, 상대 점수]. 없으면 모두 컴퓨터끼리
-function result(a, b, mine, draws) {
-  if (mine && (a === cup.team || b === cup.team))
-    return { a, b, sa: a === cup.team ? mine[0] : mine[1], sb: a === cup.team ? mine[1] : mine[0] };
+// pens: 승부차기까지 갔으면 [내 점수, 상대 점수]
+function result(a, b, mine, draws, pens) {
+  if (mine && (a === cup.team || b === cup.team)) {
+    const order = s => a === cup.team ? s : [s[1], s[0]], [sa, sb] = order(mine);
+    return { a, b, sa, sb, ...(pens && { pens: order(pens) }) };
+  }
   return simulate(a, b, draws);
 }
-function playStep(mine) {
+function playStep(mine, pens) {
   if (inGroups()) {
     cup.days.push(dayPairs(cup.days.length).map(m => ({ g: m.g, ...result(m.a, m.b, mine, true) })));
     if (cup.days.length === DAYS.length) {
@@ -113,9 +118,9 @@ function playStep(mine) {
       cup.alive = QF.map(([g, rank]) => t[g][rank].id);
     }
   } else {
-    const games = pairs(cup.alive).map(([a, b]) => result(a, b, mine, false));
+    const games = pairs(cup.alive).map(([a, b]) => result(a, b, mine, false, pens));
     cup.history.push(games);
-    cup.alive = games.map(m => m.sa > m.sb ? m.a : m.b);
+    cup.alive = games.map(m => (m.pens ? m.pens[0] > m.pens[1] : m.sa > m.sb) ? m.a : m.b);
   }
 }
 // 내 경기가 끝나면 한 차전(라운드)을 기록한다. 탈락하면 남은 경기는 컴퓨터끼리 치른다
@@ -123,7 +128,7 @@ function cupRecord(g) {
   if (!g.cfg.cup || g.recorded || !cup || cupDone() || cup.out !== null) return;
   g.recorded = true;
   const name = inGroups() ? '조별리그' : roundName();
-  playStep(g.score);
+  playStep(g.score, g.pens);
   if (!inGroups() && !cup.alive.includes(cup.team)) {
     cup.out = name;
     while (!cupDone()) playStep();
@@ -174,7 +179,7 @@ function playersNext() {
 function openCup() { notice(''); if (cup) openCupScreen(); else openPlayers('cup', false); }
 function openCupScreen() { renderCup(); show('cup'); }
 const teamCell = id => `<span class="${id === cup.team ? 'me' : ''}">${nation(id).name}</span>`;
-const matchRow = m => `<li>${teamCell(m.a)}<b>${m.sa === undefined ? 'vs' : m.sa + ' : ' + m.sb}</b>${teamCell(m.b)}</li>`;
+const matchRow = m => `<li>${teamCell(m.a)}<b>${m.sa === undefined ? 'vs' : m.sa + ' : ' + m.sb}${m.pens ? `<small> (승부차기 ${m.pens.join(' : ')})</small>` : ''}</b>${teamCell(m.b)}</li>`;
 function renderCup() {
   const done = cupDone(), won = done && cup.alive[0] === cup.team;
   $('cupTitle').textContent = won ? `🏆 ${nation(cup.team).name} 우승!` : done ? `${cup.out} 탈락 · 우승: ${nation(cup.alive[0]).name}` : `월드컵 ${roundName()}`;
